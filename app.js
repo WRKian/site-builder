@@ -204,6 +204,39 @@
     cardTitleSize: { k: 'cardTitleSize', label: '条目标题字号', type: 'range', min: 11, max: 40, unit: 'px' },
     cardTextSize: { k: 'cardTextSize', label: '条目正文字号', type: 'range', min: 9, max: 30, unit: 'px' },
     cardIconSize: { k: 'cardIconSize', label: '条目图标 / 头像尺寸', type: 'range', min: 16, max: 140, unit: 'px' },
+
+    /* --- 纵向导航（20261209a） --- */
+    navActive: { k: 'navActive', label: '高亮第几项', type: 'range', min: 0, max: 10, unit: '', hint: '0 = 都不高亮；做当前页提示用' },
+    navUnderline: { k: 'navUnderline', label: '高亮下划线', type: 'seg', opts: [['0', '不显示'], ['1', '显示']] },
+    vnWidth: { k: 'vnWidth', label: '侧栏宽度', type: 'range', min: 150, max: 360, unit: 'px' },
+    vnGap: { k: 'vnGap', label: '菜单间距', type: 'range', min: 0, max: 28, unit: 'px' },
+    vnItemH: { k: 'vnItemH', label: '单项高度', type: 'range', min: 30, max: 80, unit: 'px' },
+    vnActive: { k: 'vnActive', label: '当前所在项', type: 'range', min: 0, max: 12, unit: '', hint: '填 0 表示不高亮' },
+    vnIcon: { k: 'vnIcon', label: '项前标记', type: 'seg', opts: [['none', '无'], ['dot', '圆点'], ['num', '序号']] },
+    vnDivider: { k: 'vnDivider', label: '品牌分隔线', type: 'seg', opts: [['0', '不显示'], ['1', '显示']] },
+    vnBadge: { k: 'vnBadge', label: '当前项徽标', type: 'text', hint: '只显示在当前项右侧，留空不显示' },
+    /* --- 游戏界面组件（20261209a） --- */
+    accent: { k: 'accent', label: '强调色', type: 'color', hint: '留空跟随主题强调色' },
+    hudAvatar: { k: 'hudAvatar', label: '头像 / 角色图', type: 'media', hint: '可填 emoji，或上传图片' },
+    hudLevel: { k: 'hudLevel', label: '等级标签', type: 'text', hint: '如 Lv.27' },
+    hudHp: { k: 'hudHp', label: '生命值', type: 'range', min: 0, max: 100, unit: '%' },
+    hudMp: { k: 'hudMp', label: '能量值', type: 'range', min: 0, max: 100, unit: '%' },
+    hudExp: { k: 'hudExp', label: '经验值', type: 'range', min: 0, max: 100, unit: '%' },
+    hudHpColor: { k: 'hudHpColor', label: '生命条颜色', type: 'color' },
+    hudMpColor: { k: 'hudMpColor', label: '能量条颜色', type: 'color' },
+    hudBarH: { k: 'hudBarH', label: '状态条高度', type: 'range', min: 5, max: 16, unit: 'px' },
+    skillSlots: { k: 'skillSlots', label: '技能格', type: 'rows', cols: ['图标', '名称', '冷却'] },
+    slotCols: { k: 'slotCols', label: '每行几个', type: 'range', min: 2, max: 8, unit: '个' },
+    slotSize: { k: 'slotSize', label: '格子高度', type: 'range', min: 52, max: 110, unit: 'px' },
+    slotBg: { k: 'slotBg', label: '格子底色', type: 'color' },
+    slotRadius: { k: 'slotRadius', label: '格子圆角', type: 'range', min: 0, max: 24, unit: 'px' },
+    questItems: { k: 'questItems', label: '任务条目', type: 'rows', cols: ['任务', '奖励', '已完成（填 1）'] },
+    questStyle: { k: 'questStyle', label: '任务样式', type: 'seg', opts: [['list', '列表'], ['card', '卡片']] },
+    questDoneColor: { k: 'questDoneColor', label: '完成勾选色', type: 'color' },
+    lbItems: { k: 'lbItems', label: '排行条目', type: 'rows', cols: ['名称', '分数', '进度（0-100）'] },
+    lbUnit: { k: 'lbUnit', label: '分数单位', type: 'text', hint: '如 分 / 星 / 场' },
+    lbBars: { k: 'lbBars', label: '进度条', type: 'seg', opts: [['1', '显示'], ['0', '隐藏']] },
+    lbTopColor: { k: 'lbTopColor', label: '前三名强调色', type: 'color' },
     height: { k: 'height', label: '空白高度', type: 'range', min: 8, max: 200, unit: 'px' },    lineColor: { k: 'lineColor', label: '线条 / 边框颜色', type: 'color', hint: '留空则无边框' },
     thickness: { k: 'thickness', label: '线条粗细', type: 'range', min: 1, max: 12, unit: 'px' },
     lineWidth: { k: 'lineWidth', label: '线条宽度', type: 'range', min: 10, max: 100, unit: '%' },
@@ -1120,8 +1153,8 @@
 
     /* ===== 导航与框架 ===== */
     { type: 'navbar', label: '导航栏', ico: '☰', tone: 'gold', g: 'nav',
-      fields: ['title', 'emoji', 'navItems', 'btnText', 'navCtaHref', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius', 'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'navLinkColor', 'navLinkHover', 'navLinkSize', 'navLinkGap', 'navBrandSize', 'sticky', 'stickyTop', 'navHeight', 'align', 'color', 'bg', 'padX'],
-      d: { title: 'WR Studio', emoji: '✦', navItems: '首页 | #top\n功能 | #features\n案例 | #works\n关于我们 | #about', btnText: '开始使用', navCtaHref: '#contact', btnStyle: 'auto', btnBg: '', btnColor: '', btnRadius: 9, btnPadX: 18, btnPadY: 9, btnFontSize: 14, btnWeight: '600', btnShadow: 'none', navLinkColor: '', navLinkHover: '', navLinkSize: 14, navLinkGap: 20, navBrandSize: 17, sticky: '1', stickyTop: 0, navHeight: 64, align: 'right', color: '#16233a', bg: '#ffffff', padY: 0, padX: 24 } },
+      fields: ['title', 'emoji', 'navItems', 'btnText', 'navCtaHref', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius', 'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'navLinkColor', 'navLinkHover', 'navLinkSize', 'navLinkGap', 'navActive', 'navUnderline', 'navBrandSize', 'sticky', 'stickyTop', 'navHeight', 'align', 'color', 'bg', 'padX'],
+      d: { title: 'WR Studio', emoji: '✦', navItems: '首页 | #top\n功能 | #features\n案例 | #works\n关于我们 | #about', btnText: '开始使用', navCtaHref: '#contact', btnStyle: 'auto', btnBg: '', btnColor: '', btnRadius: 9, btnPadX: 18, btnPadY: 9, btnFontSize: 14, btnWeight: '600', btnShadow: 'none', navLinkColor: '', navLinkHover: '', navLinkSize: 14, navLinkGap: 20, navActive: 0, navUnderline: '0', navBrandSize: 17, sticky: '1', stickyTop: 0, navHeight: 64, align: 'right', color: '#16233a', bg: '#ffffff', padY: 0, padX: 24 } },
     { type: 'announce', label: '顶部公告条', ico: '!', tone: '', g: 'nav',
       fields: ['text', 'emoji', 'btnText', 'href', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius', 'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'color', 'bg'],
       d: { text: '新版已上线，新增 19 个常用组件', emoji: '📣', btnText: '查看详情', href: '#features', btnStyle: 'auto', btnBg: '', btnColor: '', btnRadius: 60, btnPadX: 12, btnPadY: 6, btnFontSize: 13, btnWeight: '600', btnShadow: 'none', color: '#ffffff', bg: '#1b3b6f', padY: 10, padX: 24, align: 'center' } },
@@ -1420,21 +1453,21 @@
 
     /* ===== 拓展组件：二级导航 / 多功能导航 / 下拉栏 / 多选框 ===== */
     { type: 'subnav', label: '二级导航栏', ico: '▤', tone: 'gold', g: 'nav',
-      fields: ['title', 'emoji', 'navItems', 'subItems', 'btnText', 'navCtaHref', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius', 'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'navLinkColor', 'navLinkHover', 'navLinkSize', 'navLinkGap', 'navBrandSize', 'sticky', 'stickyTop', 'navHeight', 'align', 'color', 'bg', 'padX'],
+      fields: ['title', 'emoji', 'navItems', 'subItems', 'btnText', 'navCtaHref', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius', 'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'navLinkColor', 'navLinkHover', 'navLinkSize', 'navLinkGap', 'navActive', 'navUnderline', 'navBrandSize', 'sticky', 'stickyTop', 'navHeight', 'align', 'color', 'bg', 'padX'],
       d: { title: 'WR Studio', emoji: '✦', navItems: '产品 | #products\n解决方案 | #solutions\n关于我们 | #about',
         subItems: '产品 | 网页搭建>#products\n网站模板>#templates\n帮助中心>#help\n解决方案 | 企业官网>#enterprise\n电商商城>#shop\n关于我们 | 团队介绍>#team\n联系我们>#contact',
         btnText: '开始使用', navCtaHref: '#contact',
         btnStyle: 'auto', btnBg: '', btnColor: '', btnRadius: 9, btnPadX: 18, btnPadY: 9, btnFontSize: 14, btnWeight: '600', btnShadow: 'none',
-        navLinkColor: '', navLinkHover: '', navLinkSize: 14, navLinkGap: 6, navBrandSize: 17,
+        navLinkColor: '', navLinkHover: '', navLinkSize: 14, navLinkGap: 6, navActive: 0, navUnderline: '0', navBrandSize: 17,
         sticky: '1', stickyTop: 0, navHeight: 64,
         align: 'right', color: '#16233a', bg: '#ffffff', padY: 0, padX: 24 } },
     { type: 'smartnav', label: '多功能导航栏', ico: '✦', tone: 'violet', g: 'nav',
-      fields: ['title', 'emoji', 'navItems', 'btnText', 'navCtaHref', 'themeBtnText', 'searchPlaceholder', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius', 'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'navLinkColor', 'navLinkHover', 'navLinkSize', 'navLinkGap', 'navBrandSize', 'sticky', 'stickyTop', 'navHeight', 'align', 'color', 'bg', 'padX'],
+      fields: ['title', 'emoji', 'navItems', 'btnText', 'navCtaHref', 'themeBtnText', 'searchPlaceholder', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius', 'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'navLinkColor', 'navLinkHover', 'navLinkSize', 'navLinkGap', 'navActive', 'navUnderline', 'navBrandSize', 'sticky', 'stickyTop', 'navHeight', 'align', 'color', 'bg', 'padX'],
       d: { title: 'WR Studio', emoji: '✦', navItems: '首页 | #top\n功能 | #features\n案例 | #works\n博客 | #blog',
         btnText: '立即开始', navCtaHref: '#contact', themeBtnText: '切换主题',
         searchPlaceholder: '搜索…',
         btnStyle: 'auto', btnBg: '', btnColor: '', btnRadius: 9, btnPadX: 18, btnPadY: 9, btnFontSize: 14, btnWeight: '600', btnShadow: 'none',
-        navLinkColor: '', navLinkHover: '', navLinkSize: 14, navLinkGap: 16, navBrandSize: 17,
+        navLinkColor: '', navLinkHover: '', navLinkSize: 14, navLinkGap: 16, navActive: 0, navUnderline: '0', navBrandSize: 17,
         sticky: '1', stickyTop: 0, navHeight: 68,
         align: 'right', color: '#16233a', bg: '#ffffff', padY: 0, padX: 24 } },
     { type: 'dropdownbar', label: '下拉栏', ico: '⌄', tone: '', g: 'show',
@@ -2001,7 +2034,47 @@
         cardBg: '#ffffff', color: '#16233a', accent: '#2563eb',
         cardRadius: 18, radius: 0, bg: '#ffffff', padY: 48, padX: 24, align: 'left' } }
   ];
-  ASSETS = ASSETS.concat(DATACOMP).concat(ATOMS).concat(MUI).concat(EXTRA).concat(SHAPES);
+  /* ---------- 纵向导航 / 游戏界面组件（20261209a 新增 5 个） ---------- */
+  var UICOMP = [
+    { type: 'vnav', label: '纵向导航栏', ico: '☰', tone: 'violet', g: 'nav',
+      fields: ['title', 'kicker', 'emoji', 'navItems', 'vnActive', 'vnWidth', 'vnGap', 'vnItemH', 'vnIcon',
+        'vnDivider', 'vnBadge', 'btnText', 'navCtaHref', 'btnStyle', 'btnBg', 'btnColor', 'btnRadius',
+        'btnPadX', 'btnPadY', 'btnFontSize', 'btnWeight', 'btnShadow', 'navLinkColor', 'navLinkSize',
+        'color', 'bg', 'radius', 'padY', 'padX', 'align', 'sticky'],
+      d: { title: 'WR Studio', kicker: 'studio', emoji: '✦',
+        navItems: '概览 | #top\n作品 | #works\n服务 | #service\n关于 | #about\n联系 | #contact',
+        vnActive: 1, vnWidth: 240, vnGap: 6, vnItemH: 44, vnIcon: 'dot', vnDivider: '1', vnBadge: '当前',
+        btnText: '开始合作', navCtaHref: '#contact', btnStyle: 'auto', btnBg: '', btnColor: '', btnRadius: 10,
+        btnPadX: 14, btnPadY: 11, btnFontSize: 14, btnWeight: '600', btnShadow: 'none',
+        navLinkColor: '', navLinkSize: 14, color: '', bg: '', radius: 18,
+        padY: 24, padX: 16, align: 'left', sticky: '0' } },
+    { type: 'hud', label: '状态条 HUD', ico: '▮', tone: 'violet', g: 'show',
+      fields: ['title', 'hudAvatar', 'hudLevel', 'kicker', 'hudHp', 'hudMp', 'hudExp',
+        'hudHpColor', 'hudMpColor', 'hudBarH', 'cardBg', 'color', 'radius', 'align', 'padY', 'padX', 'bg'],
+      d: { title: '夜行者', hudAvatar: '🧑‍🚀', hudLevel: 'Lv.27', kicker: '联机 · 第 3 区',
+        hudHp: 86, hudMp: 54, hudExp: 32, hudHpColor: '#31d07f', hudMpColor: '#3fa9ff', hudBarH: 9,
+        cardBg: '#0d1729', color: '#dbe7ff', radius: 16, align: 'left', padY: 28, padX: 24, bg: '' } },
+    { type: 'hotbar', label: '技能快捷栏', ico: '⌨', tone: 'violet', g: 'show',
+      fields: ['title', 'skillSlots', 'slotCols', 'slotSize', 'slotBg', 'slotRadius', 'color', 'accent',
+        'radius', 'align', 'padY', 'padX', 'bg'],
+      d: { title: '', skillSlots: '⚔ | 斩击 | 1.2s\n🛡 | 格挡 | 4s\n🔥 | 火焰弹 | 6s\n❄ | 冰霜环 | 8s\n💠 | 传送 | 12s',
+        slotCols: 5, slotSize: 76, slotBg: '#0d1729', slotRadius: 12, color: '#dbe7ff', accent: '#4aa8ff',
+        radius: 16, align: 'left', padY: 24, padX: 24, bg: '' } },
+    { type: 'quests', label: '任务清单', ico: '☑', tone: '', g: 'show',
+      fields: ['title', 'desc', 'questItems', 'questStyle', 'questDoneColor', 'cardBg', 'color',
+        'radius', 'align', 'padY', 'padX', 'bg'],
+      d: { title: '今日任务', desc: '完成全部任务可领取额外宝箱。',
+        questItems: '击败 3 只荒野兽 | +120 EXP | 1\n采集 5 份矿石 | +80 EXP | 0\n和铁匠对话 | +40 EXP | 0',
+        questStyle: 'list', questDoneColor: '#31d07f', cardBg: '#0d1729', color: '#dbe7ff', radius: 16,
+        align: 'left', padY: 32, padX: 24, bg: '' } },
+    { type: 'ladder', label: '排行榜', ico: '🏆', tone: 'gold', g: 'show',
+      fields: ['title', 'lbItems', 'lbUnit', 'lbBars', 'lbTopColor', 'cardBg', 'color', 'radius',
+        'align', 'padY', 'padX', 'bg'],
+      d: { title: '本赛季排行', lbItems: '凌风 | 12,860 | 100\n墨归 | 11,420 | 88\n白鹭 | 9,870 | 76\n孤舟 | 8,300 | 64\n南星 | 7,150 | 55',
+        lbUnit: '分', lbBars: '1', lbTopColor: '#4aa8ff', cardBg: '#0d1729', color: '#dbe7ff',
+        radius: 16, align: 'left', padY: 36, padX: 24, bg: '' } }
+  ];
+  ASSETS = ASSETS.concat(DATACOMP).concat(ATOMS).concat(MUI).concat(EXTRA).concat(SHAPES).concat(UICOMP);
   /* 所有组件都能接数据库：给每个组件补一组通用数据字段。
      容器没有自己的内容；数据列表 / 数据表单 / 图表 / 指标已经有专门的数据设置，不重复加。 */
   var DB_KEYS = ['dbOn', 'dbTable', 'dbKey', 'dbBase', 'dbLimit', 'dbOrder', 'dbDir', 'dbCols', 'dbEmpty',
@@ -2376,7 +2449,9 @@
         scrollTrack: '', scrollRadius: 8, scrollAutoHide: '0', scrollPadding: 2,
         spotlight: '0', parallax: '0', ripple: '0', scrollShadow: '0', countUp: '0', trail: '0', pageVeil: '0',
         introStyle: 'splash', introFilm: '', introPoster: '', introDrive: 'scroll', introTitle: '', introSub: '', introBg: '', introDur: 2000, introFreq: 'session',
-        hintStyle: 'mouse', hintText: '滑动鼠标', hintColor: ''
+        hintStyle: 'mouse', hintText: '滑动鼠标', hintColor: '',
+        /* 界面风格：游戏 HUD 全局皮肤 */
+        uiSkin: 'none', uiNeon: '', uiGlow: 60, uiGrid: '1', uiScan: '0', uiCursor: 'auto', uiCorner: '0'
       },
       blocks: sampleBlocks(),
       assets: [],
@@ -2440,18 +2515,20 @@
         ['spotlight', ['0', '1']], ['parallax', ['0', '1']], ['ripple', ['0', '1']], ['scrollShadow', ['0', '1']],
         ['countUp', ['0', '1']], ['trail', ['0', '1']], ['pageVeil', ['0', '1']],
         ['introStyle', INTRO_STYLES], ['introFreq', INTRO_FREQ], ['hintStyle', HINT_STYLES], ['introDrive', INTRO_DRIVE],
-        ['scrollSkin', SCROLL_SKINS], ['scrollAutoHide', ['0', '1']]
+        ['scrollSkin', SCROLL_SKINS], ['scrollAutoHide', ['0', '1']],
+        ['uiSkin', ['none', 'hud']], ['uiGrid', ['0', '1']], ['uiScan', ['0', '1']],
+        ['uiCorner', ['0', '1']], ['uiCursor', ['auto', 'cross']]
       ].forEach(function (t) {
         var v = String(s.page[t[0]] == null ? '' : s.page[t[0]]);
         if (t[1].indexOf(v) >= 0) page[t[0]] = v;
       });
       // 滚动条尺寸与配色：数值限幅、颜色只收安全写法（防注入）
-      [['scrollWidth', 3, 24], ['scrollRadius', 0, 40], ['scrollPadding', 0, 6]].forEach(function (t) {
+      [['scrollWidth', 3, 24], ['scrollRadius', 0, 40], ['scrollPadding', 0, 6], ['uiGlow', 0, 100]].forEach(function (t) {
         if (s.page[t[0]] == null) return;
         var n = Number(s.page[t[0]]);
         if (isFinite(n)) page[t[0]] = Math.max(t[1], Math.min(t[2], Math.round(n)));
       });
-      ['scrollThumb', 'scrollThumbHover', 'scrollTrack'].forEach(function (k) {
+      ['scrollThumb', 'scrollThumbHover', 'scrollTrack', 'uiNeon'].forEach(function (k) {
         var v = String(s.page[k] == null ? '' : s.page[k]).slice(0, 120);
         if (!v || /^[#a-zA-Z0-9(),.%\s-]+$/.test(v)) page[k] = v;
       });
@@ -5238,6 +5315,11 @@
   }
   function componentCSS(withEditor) {
     var dp = darkPalette();
+    /* 游戏 HUD：霓虹色留空时跟随主题强调色；发光强度折算成 0–1 */
+    var hudNeon = safeColor(state.page.uiNeon) || safePaint(state.page.accent, '#3b82f6');
+    var hudGlow = Number(state.page.uiGlow);
+    if (!isFinite(hudGlow)) hudGlow = 60;
+    hudGlow = Math.max(0, Math.min(100, hudGlow)) / 100;
     /* 深色下的主题样式规则：导出页看 html.wr-dark，画布的「深色预览」看 .canvas.is-dark-preview。
        选择器可能是逗号分隔的一组，逐个补作用域，否则后面的选择器会漏到浅色模式。 */
     function thDark(sel, decl) {
@@ -5247,7 +5329,8 @@
       }).join(',') + '{' + decl + '}';
     }
     var base = [
-      ':root{--wr-accent:' + safePaint(state.page.accent, '#3b82f6') + '}',
+      ':root{--wr-accent:' + safePaint(state.page.accent, '#3b82f6') +
+        ';--wr-hud-neon:' + hudNeon + ';--wr-hud-glow:' + hudGlow + '}',
       /* ===== 通用增强属性：模块配色 / 整块链接 / 打印 ===== */
       // 模块文字色：用 !important 盖过组件写死的行内 color，但保留按钮 / 链接自身配色
       '.wr-mod-ink,.wr-mod-ink *:not(a):not(button){color:var(--wr-mod-ink)!important}',
@@ -6098,7 +6181,88 @@
       '.wr-shadow-xl{box-shadow:0 30px 72px rgba(12,24,48,.32)}',
       '.wr-shadow-inner{box-shadow:inset 0 3px 14px rgba(12,24,48,.16)}',
       '.wr-shadow-glow{box-shadow:0 12px 40px color-mix(in srgb,var(--wr-accent,#3b82f6) 38%,transparent),' +
-        '0 0 0 1px color-mix(in srgb,var(--wr-accent,#3b82f6) 26%,transparent)}'
+        '0 0 0 1px color-mix(in srgb,var(--wr-accent,#3b82f6) 26%,transparent)}',
+      /* ===== 20261209a 纵向导航 / 游戏界面 ===== */
+      '.wr-vn{display:flex;flex-direction:column;position:relative;max-width:100%}',
+      '.wr-vn-brand{display:flex;align-items:center;gap:10px;padding:2px 6px 12px;border-bottom:1px solid transparent}',
+      '.wr-vn-logo{flex:0 0 auto;background:color-mix(in srgb,var(--wr-accent,#3b82f6) 16%,transparent);border-radius:10px}',
+      '.wr-vn-btxt{display:flex;flex-direction:column;line-height:1.24;min-width:0}',
+      '.wr-vn-btxt b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.wr-vn-btxt i{font-style:normal;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.wr-vn-a{display:flex;align-items:center;gap:9px;padding:0 12px;text-decoration:none;transition:background .18s,color .18s,transform .18s}',
+      '.wr-vn-a:hover{background:color-mix(in srgb,var(--wr-accent,#3b82f6) 8%,transparent);transform:translateX(2px)}',
+      '.wr-vn-a.is-on{font-weight:600}',
+      '.wr-vn-i{width:1.15em;text-align:center;font-size:.85em;opacity:.7;flex:0 0 auto}',
+      '.wr-vn-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.wr-vn-badge{font-style:normal;font-size:10px;line-height:1;padding:4px 6px;border-radius:999px;' +
+        'background:var(--wr-accent,#3b82f6);color:#fff;flex:0 0 auto}',
+      '.wr-vn-cta{margin-top:auto;padding-top:12px;display:flex}',
+      '.wr-vn-cta>a{width:100%;text-align:center}',
+      /* 状态条 HUD */
+      '.wr-hud{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;position:relative;overflow:hidden}',
+      '.wr-hud::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;' +
+        'box-shadow:inset 0 0 0 1px rgba(140,190,255,.16)}',
+      '.wr-hud-ava{flex:0 0 auto}',
+      '.wr-hud-meta{display:grid;gap:6px;min-width:0}',
+      '.wr-hud-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}',
+      '.wr-hud-name{font-weight:700;letter-spacing:.02em}',
+      '.wr-hud-lv{font-size:11px;line-height:1;padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums;' +
+        'background:color-mix(in srgb,var(--wr-hud-neon,#4aa8ff) 20%,transparent);color:var(--wr-hud-neon,#4aa8ff);' +
+        'text-shadow:0 0 calc(var(--wr-hud-glow,.6) * 12px) color-mix(in srgb,var(--wr-hud-neon,#4aa8ff) 60%,transparent)}',
+      '.wr-hud-lab{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;opacity:.6;text-transform:uppercase}',
+      '.wr-hud-bar{position:relative;border-radius:999px;background:rgba(120,150,200,.18);overflow:hidden}',
+      '.wr-hud-bar i{position:absolute;left:0;top:0;bottom:0;display:block;border-radius:inherit;' +
+        'box-shadow:0 0 calc(var(--wr-hud-glow,.6) * 14px) rgba(120,200,255,.45)}',
+      /* 技能快捷栏 */
+      '.wr-hotbar{display:grid;gap:10px}',
+      '.wr-hotslot{position:relative;display:grid;place-items:center;align-content:center;gap:3px;padding:8px 4px;' +
+        'border:1px solid rgba(130,170,230,.22);overflow:hidden}',
+      '.wr-hotslot b{font-size:22px;line-height:1.1;font-weight:400}',
+      '.wr-hotslot span{font-size:11px;line-height:1.2;opacity:.75;text-align:center}',
+      '.wr-hotslot i{position:absolute;right:5px;top:4px;font-style:normal;font-size:10px;font-variant-numeric:tabular-nums;' +
+        'padding:1px 5px;border-radius:5px;background:rgba(6,12,24,.8);color:#9fd0ff}',
+      '.wr-hotslot.is-cd::before{content:"";position:absolute;inset:0;background:rgba(4,8,18,.55)}',
+      '.wr-hotslot b,.wr-hotslot span,.wr-hotslot i{z-index:1}',
+      /* 任务清单 */
+      '.wr-quests{display:grid;gap:8px}',
+      '.wr-quest{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 13px;' +
+        'border-radius:10px;border:1px solid rgba(130,170,230,.16);background:rgba(255,255,255,.04)}',
+      '.wr-quest-tick{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;line-height:1;' +
+        'border:1px solid rgba(140,180,240,.4);color:transparent;flex:0 0 auto}',
+      '.wr-quest-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.wr-quest.is-done .wr-quest-t{opacity:.55;text-decoration:line-through}',
+      '.wr-quest-r{font-size:11px;line-height:1;padding:4px 8px;border-radius:999px;background:rgba(255,200,90,.14);color:#ffce6b;white-space:nowrap}',
+      '.wr-quest-card{grid-template-columns:1fr;gap:6px;padding:14px}',
+      /* 排行榜 */
+      '.wr-rank{display:grid;gap:6px}',
+      '.wr-rank-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;background:rgba(255,255,255,.04)}',
+      '.wr-rank-rk{font-size:12px;text-align:center;opacity:.7;font-variant-numeric:tabular-nums}',
+      '.wr-rank-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.wr-rank-score{font-weight:600;font-variant-numeric:tabular-nums}',
+      '.wr-rank-bar{grid-column:1/-1;height:4px;border-radius:999px;background:rgba(120,150,200,.16);overflow:hidden}',
+      '.wr-rank-bar i{display:block;height:100%;border-radius:inherit;background:var(--wr-rank-top,var(--wr-accent,#3b82f6))}',
+      '.wr-rank-row.is-top{background:linear-gradient(90deg,color-mix(in srgb,var(--wr-rank-top,#4aa8ff) 16%,transparent),rgba(255,255,255,.02))}',
+      '.wr-rank-row.is-top .wr-rank-rk{opacity:1;font-weight:700;color:var(--wr-rank-top,#4aa8ff)}',
+      /* 横向导航的当前项 */
+      '.wr-nav-links a,.wr-subnav-links a,.wr-smartnav-links a{position:relative}',
+      '.wr-nav-links a.wr-nav-on,.wr-subnav-links a.wr-nav-on,.wr-smartnav-links a.wr-nav-on{color:var(--wr-accent,#3b82f6);font-weight:600}',
+      '.wr-nav-links.is-ul a.wr-nav-on::after,.wr-subnav-links.is-ul a.wr-nav-on::after,' +
+        '.wr-smartnav-links.is-ul a.wr-nav-on::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:currentColor}',
+      /* 游戏界面全局皮肤 */
+      '.is-hud{position:relative;--wr-accent:' + hudNeon + '}',
+      '.is-hud.wr-page,.is-hud#canvas{background-color:#070d18!important;color:#c9d8f2}',
+      '.is-hud.is-grid.wr-page,.is-hud.is-grid#canvas{background-image:' +
+        'linear-gradient(rgba(112,172,255,.06) 1px,transparent 1px),' +
+        'linear-gradient(90deg,rgba(112,172,255,.06) 1px,transparent 1px)!important;' +
+        'background-size:34px 34px!important;background-attachment:local!important}',
+      '.is-hud.is-scan::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;' +
+        'background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);' +
+        'opacity:.55;mix-blend-mode:soft-light}',
+      '.is-hud.is-cross,.is-hud.is-cross a,.is-hud.is-cross button{cursor:crosshair}',
+      '.is-hud.is-cut .wr-vn,.is-hud.is-cut .wr-hud,.is-hud.is-cut .wr-hotslot,' +
+        '.is-hud.is-cut .wr-quest,.is-hud.is-cut .wr-rank-row{' +
+        'clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}',
+      '.is-hud .wr-vn-a.is-on{box-shadow:inset 2px 0 0 var(--wr-accent,#3b82f6)}',
     ].concat(tdCSS()).concat(muiCSS()).concat(blogCSS()).concat(structCSS()).concat(dataCSS()).concat(trigCSS()).concat(shapeCSS()).concat(extraCSS()).concat(fxCSS());
     // 同一组规则生成两份：导出页按视口宽度、编辑器画布按设备切换
     var mob = [
@@ -6138,6 +6302,11 @@
       ['.wr-repo', 'padding:20px!important'],
       ['.wr-wiki', 'grid-template-columns:1fr!important;padding:20px!important'],
       ['.wr-chat', 'grid-template-columns:110px minmax(0,1fr);min-height:380px'],
+      ['.wr-vn', 'width:100%!important'],
+      ['.wr-vn-a:hover', 'transform:none'],
+      ['.wr-hotbar', 'grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:none!important'],
+      ['.wr-hud', 'gap:10px;padding:12px!important'],
+      ['.wr-rank-row', 'grid-template-columns:22px minmax(0,1fr) auto;gap:8px'],
       ['.wr-chat-side', 'padding:12px 8px'],
       ['.wr-awards-grid', 'grid-template-columns:1fr!important'],
       ['.wr-award.is-wide', 'grid-column:auto'],
@@ -6965,8 +7134,10 @@
       case 'navbar': {
         var navRows = rowCells(p.navItems);
         var navId = 'wr-nav-' + b.id;
-        var navLinks = navRows.map(function (r) {
-          return '<a href="' + esc(safeUrl(r[1], '#')) + '">' + esc(r[0]) + '</a>';
+        var navAct = Math.round(cnum(p, 'navActive'));
+        var navLinks = navRows.map(function (r, i) {
+          var on = navAct === i + 1;
+          return '<a' + (on ? ' class="wr-nav-on"' : '') + ' href="' + esc(safeUrl(r[1], '#')) + '">' + esc(r[0]) + '</a>';
         }).join('');
         var navBtn = p.btnText ? '<a class="wr-nav-cta" href="' + esc(safeUrl(p.navCtaHref, '#')) + '" style="' + css(btnSkin(p, {
           bg: page.accent, color: '#fff', radius: 9, padX: 18, padY: 9, fontSize: 14, weight: '600', shadow: 'none'
@@ -6985,7 +7156,7 @@
           esc(p.title || '品牌名称') + '</a>' +
           '<input class="wr-nav-cb" type="checkbox" id="' + navId + '" aria-label="展开菜单" hidden>' +
           '<label class="wr-nav-burger" for="' + navId + '" aria-label="打开菜单">☰</label>' +
-          '<div class="wr-nav-links" data-wr-list="navItems" style="' + navMargin + ';' + css(navVars(p)) + '">' + navLinks + navBtn + '</div>' +
+          '<div class="wr-nav-links' + (String(p.navUnderline) === '1' ? ' is-ul' : '') + '" data-wr-list="navItems" style="' + navMargin + ';' + css(navVars(p)) + '">' + navLinks + navBtn + '</div>' +
           '</div></nav>';
         break;
       }
@@ -8145,14 +8316,16 @@
           subMap[parent] = String((r && r[1]) || '').split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
         });
         var subId = 'wr-subnav-' + b.id;
-        var subLinks = subRows.map(function (r) {
+        var subAct = Math.round(cnum(p, 'navActive'));
+        var subLinks = subRows.map(function (r, si) {
           var label = String((r && r[0]) || '').trim();
           if (!label) return '';
           var kids = subMap[label] || [];
           var link = esc(safeUrl((r && r[1]) || '#', '#'));
-          if (!kids.length) return '<a class="wr-sub-link" href="' + link + '">' + esc(label) + '</a>';
+          var onCls = subAct === si + 1 ? ' wr-nav-on' : '';
+          if (!kids.length) return '<a class="wr-sub-link' + onCls + '" href="' + link + '">' + esc(label) + '</a>';
           return '<div class="wr-sub-item">' +
-            '<a class="wr-sub-link" href="' + link + '">' + esc(label) + '<span class="wr-sub-caret" aria-hidden="true">⌄</span></a>' +
+            '<a class="wr-sub-link' + onCls + '" href="' + link + '">' + esc(label) + '<span class="wr-sub-caret" aria-hidden="true">⌄</span></a>' +
             '<div class="wr-sub-menu">' + kids.map(function (kid) {
               var bits = kid.split('>');
               var kl = (bits[0] || '').trim();
@@ -8172,7 +8345,7 @@
           esc(p.title || '品牌名称') + '</a>' +
           '<input class="wr-nav-cb" type="checkbox" id="' + subId + '" aria-label="展开菜单" hidden>' +
           '<label class="wr-nav-burger" for="' + subId + '" aria-label="打开菜单">☰</label>' +
-          '<div class="wr-subnav-links" data-wr-list="navItems" style="' + (p.align === 'left' ? 'margin-right:auto' : 'margin-left:auto') + ';' + css(navVars(p)) + '">' +
+          '<div class="wr-subnav-links' + (String(p.navUnderline) === '1' ? ' is-ul' : '') + '" data-wr-list="navItems" style="' + (p.align === 'left' ? 'margin-right:auto' : 'margin-left:auto') + ';' + css(navVars(p)) + '">' +
           subLinks + (p.btnText ? '<a class="wr-nav-cta" href="' + esc(safeUrl(p.navCtaHref, '#')) + '" style="' + css(btnSkin(p, {
             bg: page.accent, color: '#fff', radius: 9, padX: 18, padY: 9, fontSize: 14, weight: '600', shadow: 'none'
           })) + '">' + esc(p.btnText) + '</a>' : '') +
@@ -8182,8 +8355,9 @@
       case 'smartnav': {
         var smRows = rowCells(p.navItems);
         var smId = 'wr-smartnav-' + b.id;
-        var smLinks = smRows.map(function (r) {
-          return '<a href="' + esc(safeUrl((r && r[1]) || '#', '#')) + '">' + esc((r && r[0]) || '') + '</a>';
+        var smAct = Math.round(cnum(p, 'navActive'));
+        var smLinks = smRows.map(function (r, si) {
+          return '<a' + (smAct === si + 1 ? ' class="wr-nav-on"' : '') + ' href="' + esc(safeUrl((r && r[1]) || '#', '#')) + '">' + esc((r && r[0]) || '') + '</a>';
         }).join('');
         inner = '<nav class="wr-smartnav" aria-label="多功能导航" style="' + css({
           background: paint(p.bg, '#ffffff'), color: p.color || page.text
@@ -8197,7 +8371,7 @@
           esc(p.title || '品牌名称') + '</a>' +
           '<input class="wr-nav-cb" type="checkbox" id="' + smId + '" aria-label="展开菜单" hidden>' +
           '<label class="wr-nav-burger" for="' + smId + '" aria-label="打开菜单">☰</label>' +
-          '<div class="wr-smartnav-links" data-wr-list="navItems" style="' + css(navVars(p)) + '">' + smLinks + '</div>' +
+          '<div class="wr-smartnav-links' + (String(p.navUnderline) === '1' ? ' is-ul' : '') + '" data-wr-list="navItems" style="' + css(navVars(p)) + '">' + smLinks + '</div>' +
           (p.searchPlaceholder ? '<div class="wr-smart-search"><input type="search" placeholder="' + esc(p.searchPlaceholder) + '" aria-label="' + esc(p.searchPlaceholder) + '"><button type="button" aria-label="搜索">⌕</button></div>' : '') +
           '<button type="button" class="wr-smart-theme" data-wr-darkmode="1" aria-pressed="false" title="' + esc(p.themeBtnText || '切换主题') + '">' +
           '<span data-on="☀" data-off="☾">☾</span><em>' + esc(p.themeBtnText || '主题') + '</em></button>' +
@@ -9591,6 +9765,146 @@
           ';color:' + dcCol + ';transform:rotate(' + dcRot + 'deg)">' + shapeDecoSVG(String(p.dcKind || 'blob')) + '</span></div>';
         break;
       }
+      /* ===== 纵向导航（20261209a） ===== */
+      case 'vnav': {
+        var vnRows = rowCells(p.navItems);
+        var vnAct = Math.round(cnum(p, 'vnActive'));
+        var vnW = Math.max(150, Math.min(360, Math.round(cnum(p, 'vnWidth') || 240)));
+        var vnGap = Math.max(0, Math.min(28, Math.round(cnum(p, 'vnGap'))));
+        var vnH = Math.max(30, Math.min(80, Math.round(cnum(p, 'vnItemH') || 44)));
+        var vnIcon = String(p.vnIcon || 'dot');
+        var vnLink = safeColor(p.navLinkColor) || p.color || 'inherit';
+        var vnSize = Math.max(11, Math.min(20, Math.round(cnum(p, 'navLinkSize') || 14)));
+        var vnRad = Math.max(0, Math.round(cnum(p, 'radius')));
+        var vnBadge = String(p.vnBadge || '').trim();
+        var vnFoot = p.btnText ? '<div class="wr-vn-cta"><a href="' + esc(safeUrl(p.navCtaHref, '#')) + '" style="' + css(btnSkin(p, {
+          bg: page.accent, color: '#fff', radius: 10, padX: 14, padY: 11, fontSize: 13, weight: '600', shadow: 'none'
+        })) + '">' + esc(p.btnText) + '</a></div>' : '';
+        inner = '<nav class="wr-vn" aria-label="侧边导航" style="' + css({
+          width: vnW + 'px', gap: vnGap + 'px', 'font-size': vnSize + 'px',
+          'border-radius': vnRad ? vnRad + 'px' : ''
+        }) + '">' +
+          '<div class="wr-vn-brand" style="' + css({
+            'border-bottom-color': String(p.vnDivider || '0') === '1' ? 'rgba(120,140,170,.22)' : 'transparent'
+          }) + '">' +
+          mediaHTML(p.emoji, { size: 34, font: 17, cls: 'wr-vn-logo', inline: true, fit: 'contain', alt: p.title }) +
+          '<span class="wr-vn-btxt"><b style="' + css({ color: p.color || 'inherit', 'font-size': Math.round(vnSize * 1.22) + 'px' }) + '">' +
+          esc(p.title || '品牌名称') + '</b>' +
+          (p.kicker ? '<i style="' + css({ color: vnLink, 'font-size': Math.max(10, vnSize - 4) + 'px' }) + '">' + esc(p.kicker) + '</i>' : '') +
+          '</span></div>' +
+          vnRows.map(function (r, i) {
+            var on = vnAct === i + 1;
+            var ic = vnIcon === 'num' ? String(i + 1) : (vnIcon === 'dot' ? '•' : '');
+            return '<a class="wr-vn-a' + (on ? ' is-on' : '') + '" href="' + esc(safeUrl(r[1], '#')) + '"' +
+              (on ? ' aria-current="page"' : '') + ' style="' + css({
+                'min-height': vnH + 'px',
+                color: on ? 'var(--wr-accent,#3b82f6)' : vnLink,
+                background: on ? 'color-mix(in srgb,var(--wr-accent,#3b82f6) 13%,transparent)' : 'transparent',
+                'border-radius': Math.min(14, Math.max(6, Math.round(vnH / 3.4))) + 'px'
+              }) + '">' +
+              (ic ? '<span class="wr-vn-i">' + esc(ic) + '</span>' : '') +
+              '<span class="wr-vn-t">' + esc(r[0]) + '</span>' +
+              (on && vnBadge ? '<em class="wr-vn-badge">' + esc(vnBadge) + '</em>' : '') + '</a>';
+          }).join('') + vnFoot + '</nav>';
+        break;
+      }
+      /* ===== 状态条 HUD ===== */
+      case 'hud': {
+        var hHp = Math.max(0, Math.min(100, Math.round(cnum(p, 'hudHp'))));
+        var hMp = Math.max(0, Math.min(100, Math.round(cnum(p, 'hudMp'))));
+        var hExp = Math.max(0, Math.min(100, Math.round(cnum(p, 'hudExp'))));
+        var hBarH = Math.max(5, Math.min(16, Math.round(cnum(p, 'hudBarH') || 9)));
+        var hAva = mediaHTML(p.hudAvatar, {
+          size: 62, font: 30, round: true, alt: p.title, cls: 'wr-hud-ava', bg: 'rgba(74,168,255,.14)'
+        });
+        var hBars = [['生命', hHp, safeColor(p.hudHpColor) || '#31d07f'],
+          ['能量', hMp, safeColor(p.hudMpColor) || '#3fa9ff'],
+          ['经验', hExp, '#ffc86b']].map(function (t) {
+          return '<div class="wr-hud-lab"><span>' + t[0] + '</span><span>' + t[1] + '%</span></div>' +
+            '<div class="wr-hud-bar" style="height:' + hBarH + 'px"><i style="width:' + t[1] + '%;background:' + t[2] + '"></i></div>';
+        }).join('');
+        inner = '<div class="wr-hud" style="' + css({
+          background: paint(p.cardBg, '#0d1729'), color: p.color || '#dbe7ff',
+          'border-radius': (Math.round(cnum(p, 'radius')) || 16) + 'px'
+        }) + '">' + hAva + '<div class="wr-hud-meta"><div class="wr-hud-top">' +
+          '<b class="wr-hud-name">' + esc(p.title || '玩家') + '</b>' +
+          (p.hudLevel ? '<span class="wr-hud-lv">' + esc(p.hudLevel) + '</span>' : '') +
+          (p.kicker ? '<span style="font-size:11px;opacity:.6">' + esc(p.kicker) + '</span>' : '') +
+          '</div>' + hBars + '</div></div>';
+        break;
+      }
+      /* ===== 技能快捷栏 ===== */
+      case 'hotbar': {
+        var hSlots = rowCells(p.skillSlots);
+        var hCols = Math.max(2, Math.min(8, Math.round(cnum(p, 'slotCols') || 5)));
+        var hSize = Math.max(52, Math.min(110, Math.round(cnum(p, 'slotSize') || 76)));
+        var hBg = safeColor(p.slotBg) || '#0d1729';
+        var hRad = Math.max(0, Math.min(24, Math.round(cnum(p, 'slotRadius'))));
+        var hAcc = safeColor(p.accent) || page.accent;
+        inner = '<div class="wr-hotbar" style="' + css({
+          'grid-template-columns': 'repeat(' + hCols + ',minmax(0,1fr))',
+          'max-width': (hCols * (hSize + 14)) + 'px'
+        }) + '">' +
+          hSlots.map(function (r) {
+            var cd = String(r[2] || '').trim();
+            return '<div class="wr-hotslot' + (cd ? ' is-cd' : '') + '" style="' + css({
+              'min-height': hSize + 'px', background: hBg, color: p.color || '#dbe7ff',
+              'border-radius': hRad + 'px',
+              'border-color': 'color-mix(in srgb,' + safeCssColor(hAcc) + ' 28%,transparent)'
+            }) + '"><b>' + esc(r[0] || '✦') + '</b><span>' + esc(r[1] || '') + '</span>' +
+              (cd ? '<i>' + esc(cd) + '</i>' : '') + '</div>';
+          }).join('') + '</div>';
+        break;
+      }
+      /* ===== 任务清单 ===== */
+      case 'quests': {
+        var qRows = rowCells(p.questItems);
+        var qDone = safeColor(p.questDoneColor) || '#31d07f';
+        var qCard = String(p.questStyle || 'list') === 'card';
+        inner = (p.title ? '<h3 style="' + css({
+          'font-size': clampFont(22), margin: '0 0 6px', 'font-weight': '700',
+          color: p.color || page.text, 'text-align': p.align || 'left'
+        }) + '">' + esc(p.title) + '</h3>' : '') +
+          (p.desc ? '<p style="' + css({
+            margin: '0 0 16px', 'font-size': '13px', opacity: '.62', color: p.color || page.text,
+            'text-align': p.align || 'left'
+          }) + '">' + nl(p.desc) + '</p>' : '') +
+          '<div class="wr-quests">' +
+          qRows.map(function (r) {
+            var done = String(r[2] || '').trim() === '1';
+            return '<div class="wr-quest' + (done ? ' is-done' : '') + (qCard ? ' wr-quest-card' : '') + '" style="' + css({
+              background: qCard ? paint(p.cardBg, 'rgba(255,255,255,.04)') : 'rgba(255,255,255,.04)',
+              color: p.color || page.text,
+              'border-radius': qCard ? (Math.round(cnum(p, 'radius')) || 12) + 'px' : ''
+            }) + '">' +
+              '<span class="wr-quest-tick" style="' + (done ? 'background:' + qDone + ';border-color:transparent;color:#04101f' : '') + '">✓</span>' +
+              '<span class="wr-quest-t">' + esc(r[0]) + '</span>' +
+              (String(r[1] || '').trim() ? '<span class="wr-quest-r">' + esc(r[1]) + '</span>' : '') + '</div>';
+          }).join('') + '</div>';
+        break;
+      }
+      /* ===== 排行榜 ===== */
+      case 'ladder': {
+        var lbRows = rowCells(p.lbItems);
+        var lbTop = safeColor(p.lbTopColor) || page.accent;
+        var lbBars = String(p.lbBars || '1') !== '0';
+        inner = (p.title ? '<h3 style="' + css({
+          'font-size': clampFont(22), margin: '0 0 16px', 'font-weight': '700',
+          color: p.color || page.text, 'text-align': p.align || 'left'
+        }) + '">' + esc(p.title) + '</h3>' : '') +
+          '<div class="wr-rank" style="' + css({ '--wr-rank-top': lbTop }) + '">' +
+          lbRows.map(function (r, i) {
+            var pct = Math.max(0, Math.min(100, Number(String(r[2] || '0').replace(/[^0-9.\-]/g, '')) || 0));
+            return '<div class="wr-rank-row' + (i < 3 ? ' is-top' : '') + '" style="' + css({
+              background: i < 3 ? '' : 'rgba(255,255,255,.04)', color: p.color || page.text
+            }) + '"><span class="wr-rank-rk">' + (i + 1) + '</span>' +
+              '<span class="wr-rank-name">' + esc(r[0]) + '</span>' +
+              '<span class="wr-rank-score">' + esc(r[1]) +
+              (String(p.lbUnit || '').trim() ? '<i style="font-style:normal;font-size:11px;opacity:.55;margin-left:3px">' + esc(p.lbUnit) + '</i>' : '') +
+              '</span>' + (lbBars ? '<span class="wr-rank-bar"><i style="width:' + pct + '%"></i></span>' : '') + '</div>';
+          }).join('') + '</div>';
+        break;
+      }
       default:
         inner = '<p>未知模块：' + esc(b.type) + '</p>';
     }
@@ -9882,6 +10196,9 @@
       : (state.page.font === 'serif' ? fontStack('serif') : fontStack('sans'));
     var headFont = (!state.page.fontHead || state.page.fontHead === 'inherit') ? bodyFont : fontStack(state.page.fontHead);
     c.classList.add('wr-fonts');
+    // 游戏 HUD 皮肤：先清掉旧类再按当前开关挂上，切换后画布即时变化
+    ['is-hud', 'is-grid', 'is-scan', 'is-cut', 'is-cross'].forEach(function (k) { c.classList.remove(k); });
+    hudClasses().split(' ').forEach(function (k) { if (k) c.classList.add(k); });
     c.style.fontFamily = bodyFont;
     c.style.setProperty('--wr-font-head', headFont);
     c.style.setProperty('--wr-head-weight', state.page.headWeight || '700');
@@ -10494,6 +10811,21 @@
   }
   var FONT_CHOICES = [['sans', '现代无衬线'], ['serif', '衬线 / 宋体'], ['kai', '楷体'], ['round', '圆润'], ['mono', '等宽'], ['inherit', '跟随正文']];
   var FONT_CHOICES_HEAD = [['inherit', '跟随正文'], ['sans', '现代无衬线'], ['serif', '衬线 / 宋体'], ['kai', '楷体'], ['round', '圆润'], ['mono', '等宽']];
+  /* 界面风格：游戏 HUD 全局皮肤 —— 只改观感，不动模块内容 */
+  function uiSkinHTML() {
+    var p = state.page;
+    var skin = String(p.uiSkin || 'none') === 'hud' ? 'hud' : 'none';
+    return '<div class="prop-group"><h3>界面风格 · 游戏 HUD</h3>' +
+      fieldHTML({ k: '__uiSkin', label: '整体风格', type: 'seg', opts: [['none', '标准'], ['hud', '游戏 HUD']],
+        hint: '开启后整页换深色网格底 + 霓虹强调色，配合状态条 / 技能栏 / 任务 / 排行榜使用' }, skin) +
+      fieldHTML({ k: '__uiNeon', label: '霓虹色', type: 'color', hint: '留空跟随主题强调色' }, p.uiNeon || '') +
+      fieldHTML({ k: '__uiGlow', label: '发光强度', type: 'range', min: 0, max: 100, unit: '%', hint: '控制霓虹组件的发光浓度' }, p.uiGlow == null ? 60 : p.uiGlow) +
+      fieldHTML({ k: '__uiGrid', label: '网格底纹', type: 'seg', opts: [['1', '开'], ['0', '关']] }, p.uiGrid == null ? '1' : p.uiGrid) +
+      fieldHTML({ k: '__uiScan', label: '扫描线', type: 'seg', opts: [['0', '关'], ['1', '开']] }, p.uiScan || '0') +
+      fieldHTML({ k: '__uiCursor', label: '鼠标指针', type: 'seg', opts: [['auto', '默认'], ['cross', '准星']] }, p.uiCursor || 'auto') +
+      fieldHTML({ k: '__uiCorner', label: '面板切角', type: 'seg', opts: [['0', '直角'], ['1', '切角']] }, p.uiCorner || '0') +
+      '<p class="prop-hint">只影响整页观感，不改任何模块的文字与布局；把「整体风格」切回「标准」即完全恢复。</p></div>';
+  }
   function pageFieldsHTML() {
     var p = state.page;
     var rows = [
@@ -11595,6 +11927,7 @@
       box.innerHTML =
         '<div class="prop-head"><h2>页面设置</h2><p>未选中模块 · 这里设置整页样式</p></div>' +
         '<div class="prop-group"><h3>全局样式</h3>' + pageFieldsHTML() + '</div>' +
+        uiSkinHTML() +
         paletteGroupHTML() +
         seoFieldsHTML() +
         faviconFieldsHTML() +
@@ -12205,15 +12538,17 @@
         __scrollSkin: 'scrollSkin', __scrollWidth: 'scrollWidth', __scrollRadius: 'scrollRadius',
         __scrollPadding: 'scrollPadding', __scrollThumb: 'scrollThumb',
         __scrollThumbHover: 'scrollThumbHover', __scrollTrack: 'scrollTrack',
-        __scrollAutoHide: 'scrollAutoHide'
+        __scrollAutoHide: 'scrollAutoHide',
+        __uiSkin: 'uiSkin', __uiNeon: 'uiNeon', __uiGlow: 'uiGlow', __uiGrid: 'uiGrid',
+        __uiScan: 'uiScan', __uiCursor: 'uiCursor', __uiCorner: 'uiCorner'
       };
       var pk = map[key];
       if (!pk) return;
-      var pageNum = { maxWidth: 1, introDur: 1, scrollWidth: 1, scrollRadius: 1, scrollPadding: 1 };
+      var pageNum = { maxWidth: 1, introDur: 1, scrollWidth: 1, scrollRadius: 1, scrollPadding: 1, uiGlow: 1 };
       state.page[pk] = pageNum[pk] ? Number(value) : value;
       // 换了开场片，上一部片子的封面就不作数了（内置示例自带封面，不用清）
       if (pk === 'introFilm' && String(value || '').indexOf('builtin:') !== 0) state.page.introPoster = '';
-      if (pk === 'accent' || pk.indexOf('scroll') === 0) syncComponentCSS();
+      if (pk === 'accent' || pk.indexOf('scroll') === 0 || pk.indexOf('ui') === 0) syncComponentCSS();
       if (pk === 'introStyle' || pk === 'introDrive' || pk === 'scrollSkin') renderProps();
       // 字体改动后重绘面板，让下面的示例行立刻跟着变
       if (pk === 'fontHead' || pk === 'fontBody' || pk === 'headWeight' || pk === 'fontTrack') renderProps();
@@ -17026,6 +17361,15 @@
     } catch (e) { return ''; }
   }
 
+  /* 游戏 HUD 皮肤：把页面级开关折算成一组类名，导出页与画布共用 */
+  function hudClasses() {
+    var p = state.page || {};
+    if (String(p.uiSkin || 'none') !== 'hud') return '';
+    return ' is-hud' + (String(p.uiGrid) === '0' ? '' : ' is-grid') +
+      (String(p.uiScan) === '1' ? ' is-scan' : '') +
+      (String(p.uiCorner) === '1' ? ' is-cut' : '') +
+      (String(p.uiCursor) === 'cross' ? ' is-cross' : '');
+  }
   function exportHTML() {
     var p = state.page;
     var font = p.fontBody && p.fontBody !== 'inherit' ? fontStack(p.fontBody)
@@ -17115,7 +17459,7 @@
       mobileCSS() + '\n' +
       '</style>\n' +
       (headJs.length ? '<script>' + headJs.join('') + '</script>\n' : '') +
-      '</head>\n<body>\n' + introHTML(fx.intro) + '<main class="wr-page wr-fonts" id="top" style="font-family:' + font + '">\n' + body + '\n</main>\n' + modelTag + hintHTML(fx.intro) +
+      '</head>\n<body>\n' + introHTML(fx.intro) + '<main class="wr-page wr-fonts' + hudClasses() + '" id="top" style="font-family:' + font + '">\n' + body + '\n</main>\n' + modelTag + hintHTML(fx.intro) +
       (fx.any ? '<script>\n' + fxScript(fx) + '\n</script>\n' : '') +
       (socialFlags() ? '<script>\n' + socialScript() + '\n</script>\n' : '') +
       (hasAppearance ? '<script>\n' + appearanceScript() + '\n</script>\n' : '') +
