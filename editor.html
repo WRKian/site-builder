@@ -80,6 +80,39 @@
       .ai-go{margin-left:0;width:100%}
       .ai-opts{gap:10px}
     }
+    /* 关卡编辑器（20261210d） */
+    .prop-tile{border:1px solid var(--ui-line);border-radius:10px;padding:9px;background:rgba(6,11,20,.45)}
+    .tile-pal{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+    .tile-pick{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:7px;
+      border:1px solid var(--ui-line);background:rgba(255,255,255,.03);color:var(--ui-muted);
+      font-size:11px;cursor:pointer;transition:all .15s}
+    .tile-pick:hover{background:rgba(255,255,255,.07);color:var(--ui-text)}
+    .tile-pick i{width:11px;height:11px;border-radius:3px;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+    .tile-pick.is-on{border-color:rgba(58,210,245,.66);background:rgba(58,210,245,.14);color:#bfefff}
+    .tile-pick i.t-none{background:#1a2a3f}
+    .tile-pick i.t-ground{background:#2a4a6e}
+    .tile-pick i.t-brick{background:#3d5f7a}
+    .tile-pick i.t-spike{background:#e8564f}
+    .tile-pick i.t-coin{background:#f0c419}
+    .tile-pick i.t-enemy{background:#c0392b}
+    .tile-pick i.t-goal{background:#5ce1e6}
+    .tile-pick i.t-start{background:#57b96b}
+    .tile-grid{display:grid;gap:1px;background:rgba(140,180,230,.16);border-radius:5px;
+      padding:1px;overflow:auto;max-height:230px;user-select:none}
+    .tile-grid b{display:block;aspect-ratio:1;background:#111d30;cursor:crosshair;
+      transition:background .08s}
+    .tile-grid b:hover{box-shadow:inset 0 0 0 1px rgba(58,210,245,.75)}
+    .tile-grid b.t-ground{background:#2a4a6e}
+    .tile-grid b.t-brick{background:#3d5f7a}
+    .tile-grid b.t-spike{background:#e8564f}
+    .tile-grid b.t-coin{background:#f0c419}
+    .tile-grid b.t-enemy{background:#c0392b}
+    .tile-grid b.t-goal{background:#5ce1e6}
+    .tile-grid b.t-start{background:#57b96b}
+    .tile-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+    .tile-tools button{flex:1 1 auto;min-width:52px;padding:5px 6px;border:1px solid var(--ui-line);
+      border-radius:7px;background:rgba(255,255,255,.03);color:var(--ui-muted);font-size:10.5px;cursor:pointer}
+    .tile-tools button:hover{background:rgba(58,210,245,.12);color:#bfefff}
 
   </style>
 </head>
@@ -170,12 +203,12 @@
         </section>
 
         <section class="panel-sec">
-          <h2 class="sec-title">我的图片 <span class="sec-hint">本地上传</span></h2>
+          <h2 class="sec-title">我的素材 <span class="sec-hint" id="assetLibCount">本地上传</span></h2>
           <label class="upload-btn">
-            <span>＋ 上传图片</span>
-            <input type="file" id="imageUpload" accept="image/*" multiple hidden>
+            <span>＋ 上传素材</span>
+            <input type="file" id="assetUpload" accept="image/*,audio/*,video/mp4,video/webm,video/quicktime,.woff2,.woff,.ttf,.otf" multiple hidden>
           </label>
-          <p class="upload-hint">支持 PNG / JPG / GIF / WebP，会自动等比压缩到 1600px 以内再保存（单张原图上限 20 MB），上传后拖到画布即可使用。</p>
+          <p class="upload-hint">图片 / 音频 / 视频 / 字体 都能传：图片自动压到 1600px（原图 20 MB 内）、音频 8 MB、视频 24 MB、字体 4 MB。上传后拖到画布，或在属性面板的下拉里选。</p>
           <div class="my-assets" id="myAssets"></div>
         </section>
 
@@ -391,15 +424,44 @@
       <li>弹窗的按钮组也能用这些动作：一行一个按钮，动作选「抽屉打开模块」，参数填模块序号</li>
       <li>动作总数 <b>30 种</b>，整块触发和内嵌按钮动作两处都能用</li>
     </ul>
-    <h3>3D 游戏（20261210c）</h3>
+    <h3>素材中心（20261211c）</h3>
     <ul class="key-list">
-      <li>组件库搜「3D 游戏」：一个组件三种玩法 —— <b>第一人称迷宫</b> / <b>3D 跑酷</b> / <b>方块建造</b>。右侧「玩法」切换，属性面板只显示当前玩法用得上的参数。</li>
+      <li>左侧「我的素材」现在能放<b>四类文件</b>：图片 / 音频 / 视频 / 字体。点「＋ 上传素材」多选，或者把文件直接拖进左侧面板。上面一排按钮按类型筛选，卡片右下角显示文件大小合计。</li>
+      <li><b>图片</b>：PNG / JPG / GIF / WebP / SVG，自动等比压到 1600px 内，原图上限 20 MB。拖到画布变成图片模块。</li>
+      <li><b>音频</b>：MP3 / WAV / OGG / M4A，上限 8 MB。拖到画布变成音频播放器；属性面板里点「▷」直接试听，不用导出。</li>
+      <li><b>视频</b>：MP4 / WebM，上限 24 MB。拖到画布变成视频模块。体积大的建议直接填直链，不然导出的 HTML 会很重。</li>
+      <li><b>字体</b>：WOFF2 / WOFF / TTF / OTF，上限 4 MB。上传后立刻出现在所有「字体」下拉里（模块字体、页面正文字体、标题字体），导出的 HTML 会自动带上 @font-face，别人打开也是你的字体。</li>
+      <li>删除素材会自动清掉页面里对它的引用，不会导出破图或没声音的播放器。</li>
+      <li><b>注意体积</b>：上传的东西会以 base64 内联进导出的单文件 HTML，1 MB 的字体大致让 HTML 长 1.4 MB。发布前看「体检」里的内联体积提示。</li>
+    </ul>
+    <h3>音频与视频属性（20261211c）</h3>
+    <ul class="key-list">
+      <li><b>音频播放器</b>：音频来源可上传或选素材；新增「循环播放」「封面 / 强调色」（封面底色与播放条染色）、「布局」（封面 + 信息 / 紧凑单行）。</li>
+      <li><b>视频</b>：新增「声音」开关。注意「随滚动播放」模式会强制静音，否则浏览器不允许自动播放；选「点击播放」或「循环播放」才能有声。</li>
+      <li><b>3D 游戏 / 游戏工程</b>：新增「背景音乐」，上传后在开始游戏时循环播放，结束或回主菜单时停。游戏工程跨关卡不中断。</li>
+    </ul>
+    <h3>游戏工程（20261211b）</h3>
+    <ul class="key-list">
+      <li>组件库搜「游戏工程」：<b>一个组件就是一整款游戏</b> —— 主菜单、选关、剧情过场、关卡、结算评级、结局，全部串好。里面不再是一个玩法，而是<b>一条关卡链</b>。</li>
+      <li><b>关卡列表</b>一行一关：<code>关卡名 | 玩法 | 难度 | 目标 | 剧情</code>。玩法可填 <code>maze</code> 迷宫、<code>shooter</code> 射击、<code>parkour</code> 跑酷、<code>tower</code> 塔防、<code>racing</code> 赛车；难度 1–5；目标对射击 / 塔防是波次数、迷宫是收集数，跑酷赛车填 0。</li>
+      <li><b>存档</b>：开「本地存档」后，解锁进度、星级、最高分、金币存在浏览器里。关掉页面再打开，点「继续」直接回到上次那一关。</li>
+      <li><b>星级与金币</b>：按得分给 S / A / B / C（星数 3 / 2 / 1 / 0），通关至少 1 星；星越多金币越多，金币累计显示在菜单底部。</li>
+      <li><b>音效</b>：按钮、开始、通关、失败、金币都是 WebAudio 实时合成，<b>不带任何音频文件</b>；暂停面板里可以随时关掉。</li>
+      <li><b>暂停</b>：真暂停 —— 停掉关卡循环、倒计时也停，继续时接着跑，不会重置进度。</li>
+      <li>手机：关卡里自动切到触屏按钮；舞台高度建议 560–760，太矮会压到触屏键。</li>
+    </ul>
+    <h3>3D 游戏（20261211a）</h3>
+    <ul class="key-list">
+      <li>组件库搜「3D 游戏」：一个组件<b>七种玩法</b> —— <b>第一人称迷宫</b> / <b>3D 跑酷</b> / <b>方块建造</b> / <b>3D 射击</b> / <b>3D 赛车</b> / <b>3D 塔防</b> / <b>第三人称跑酷</b>。右侧「玩法」切换，属性面板只显示当前玩法用得上的参数。</li>
       <li>用原生 WebGL 渲染，<b>不引任何 3D 引擎库</b>；导出仍是单文件，双击就能玩。渲染器跟着导出页一起内联。</li>
-      <li><b>迷宫</b>：在「关卡地图」里用格子字符画 —— <code>#</code> 墙、<code>.</code> 空地、<code>G</code> 收集物、<code>S</code> 出生点，行列数随意。拖动转视角，WASD / 方向键移动。</li>
-      <li><b>跑酷</b>：三条道自动前进，左右换道，上跳或下蹲躲障碍，跑得越远越快。跳跃力和速度可调。</li>
+      <li><b>迷宫</b>：在「迷宫地图」里用格子字符画 —— <code>#</code> 墙、<code>.</code> 空地、<code>G</code> 收集物、<code>S</code> 出生点，行列数随意。拖动转视角，WASD / 方向键移动。</li>
+      <li><b>射击</b>：分「波次防守 / 靶场打靶 / 迷宫清怪」三种。点画面或按 <kbd>空格</kbd> 开火，<kbd>R</kbd> 换弹；打上半身算爆头分更高。波次防守靠生命值撑过设定波数，靶场限时计分。地图在「射击地图」里画，留空用内置场地。</li>
+      <li><b>赛车</b>：第三人称追尾，<kbd>A</kbd> / <kbd>D</kbd> 转向、<kbd>W</kbd> 油门、<kbd>S</kbd> 刹车，撞护栏减速扣分，按里程计分。</li>
+      <li><b>塔防</b>：点草地建塔（40 金币一座），塔自动打射程内最近的敌人；敌人沿「塔防路线」走到基地，漏一个扣 1 点生命。路径用 <code>#</code> 草地、<code>.</code> 路、<code>S</code> 起点、<code>E</code> 基地来画。</li>
+      <li><b>第三人称跑酷</b>：镜头在角色背后，左右换道、上跳下蹲躲障碍，顺路捡金币。和「3D 跑酷」的区别是能看见角色本人。</li>
       <li><b>建造</b>：点击放置方块，按 <kbd>Q</kbd> 或点「拆除」切换删除模式；滚轮缩放，拖动转视角。计分显示当前方块数，不限时。</li>
       <li>通用参数：画布高度、视场角、雾浓度、天空 / 地面 / 墙 / 强调色。<b>雾浓度调大</b>会吃掉远处，画面更干净也更省性能。</li>
-      <li>手机上底部出现触屏按钮（迷宫四个方向、跑酷换道 + 跳 + 蹲、建造放置 / 拆除）；关掉「触屏按钮」就只留键盘和拖动。</li>
+      <li>手机上底部出现触屏按钮（射击：前进 / 左右 / 开火，赛车：油门 / 刹车 / 转向，跑酷：换道 + 跳 + 蹲，建造：放置 / 拆除）；关掉「触屏按钮」就只留键盘和拖动。</li>
       <li>低端设备或浏览器禁用 WebGL 时不会崩，遮罩上会写明原因。模型全部程序生成，暂不支持导入 .glb / .fbx。</li>
     </ul>
     <h3>省事的小功能</h3>
@@ -463,7 +525,7 @@
     <h3>图标与图片 · 表情组件都能换成图片</h3>
     <ul class="key-list">
       <li>卡片、三栏特性、要点清单、导航栏徽标、公告条、团队头像、用户评价头像、品牌墙、提示框、联系信息，<b>凡是能填 emoji 的位置都能放图片</b></li>
-      <li>选中模块后，右侧「图标 / 徽标」「头像」等字段点<b>＋ 上传图片</b>，或从下拉里选「我的图片」中的素材；也可直接粘贴图片网址</li>
+      <li>选中模块后，右侧「图标 / 徽标」「头像」「音频」等字段点<b>＋ 上传</b>，或从下拉里选「我的素材」中的文件；图片也可以直接粘贴网址</li>
       <li>多行列表（三栏特性、要点清单、团队成员、品牌墙、图片画廊）第一格填图片即可；属性面板有<b>＋ 追加图片行</b>，会自动加一行并填好图片</li>
       <li>上传的图片同时存进左侧「我的图片」，可重复使用；导出 HTML 时图片会内嵌，单文件即可独立打开</li>
       <li>删除「我的图片」里的素材时，页面里对它的引用会一并清除，不会出现破图</li>
@@ -706,7 +768,7 @@
 
 <script src="media.js"></script>
 <script src="templates.js"></script>
-<script src="app.js?v=20261210c"></script>
+<script src="app.js?v=20261211c"></script>
 <script src="portal.js?v=20261123"></script>
 <script src="dbstudio.js?v=20261203a"></script>
 <script>

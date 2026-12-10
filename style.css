@@ -107,6 +107,29 @@ img.brand-mark{background:none;border-radius:8px;display:block;flex:0 0 34px;obj
 .my-asset .del{position:absolute;top:3px;right:3px;width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:5px;background:rgba(6,11,20,.8);color:#fff;font-size:11px;line-height:1;opacity:0;transition:opacity .2s}
 .my-asset:hover .del{opacity:1}
 .my-empty{grid-column:1/-1;text-align:center;font-size:11px;color:var(--ui-faint);padding:14px 6px;border:1px dashed var(--ui-line);border-radius:9px}
+.my-empty span{display:block;margin-top:4px;font-size:10px;line-height:1.6;opacity:.72}
+/* 20261211c 素材中心：分类 tab + 音频 / 视频 / 字体卡片 */
+.my-tabs,.my-grid{grid-column:1/-1}
+.my-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px}
+.my-tabs button{border:1px solid var(--ui-line);background:#0a1220;color:var(--ui-dim);font-size:10.5px;padding:3px 8px;border-radius:999px;cursor:pointer;line-height:1.5;transition:all .18s}
+.my-tabs button:hover{color:#dceaff;border-color:rgba(58,210,245,.4)}
+.my-tabs button.on{background:rgba(58,210,245,.15);border-color:rgba(58,210,245,.62);color:var(--accent);font-weight:600}
+.my-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.my-asset video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;background:#04080f}
+.my-asset.is-audio,.my-asset.is-font{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 7px}
+.my-asset.is-audio{cursor:pointer}
+.my-audio-ico{font-size:21px;line-height:1;color:var(--accent);text-shadow:0 0 12px rgba(58,210,245,.55)}
+.my-font-prev{font-size:25px;line-height:1.1;color:#e8f2ff}
+.my-name{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;font-weight:500;color:#d3e6ff;background:linear-gradient(transparent,rgba(4,9,16,.94));padding:11px 4px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.my-asset.is-audio .my-name,.my-asset.is-font .my-name{position:static;background:none;padding:0;max-width:100%;font-size:9.5px;opacity:.8}
+.my-play{position:absolute;right:5px;top:5px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(58,210,245,.92);color:#04121c;font-size:9px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:.85}
+.my-play:hover{opacity:1}
+.media-thumb-audio{font-size:16px;color:var(--accent)}
+.media-try{padding:6px 8px}
+.font-field{display:flex;gap:6px;align-items:center}
+.font-field .prop-select{flex:1;min-width:0}
+.font-upload{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(58,210,245,.35);border-radius:7px;background:rgba(58,210,245,.1);color:var(--accent);font-size:11px;white-space:nowrap;cursor:pointer}
+.font-upload:hover{background:rgba(58,210,245,.2)}
 
 /* ===== 我的组件 ===== */
 .comp-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
