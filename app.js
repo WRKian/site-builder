@@ -249,7 +249,42 @@
     aiBg: { k: 'aiBg', label: '面板底色', type: 'color' },
     aiApi: { k: 'aiApi', label: '对话接口', type: 'text', hint: '留空 = 当前项目的 /p/项目id/api/ai/chat。导出后放到自己服务器上时，填完整地址' },
     aiMem: { k: 'aiMem', label: '记住几轮上下文', type: 'range', min: 0, max: 12, unit: '轮', hint: '0 = 每次独立提问，不记上文；越多越连贯，也越费 token' },
-    gameKind: { k: 'gameKind', label: '玩法', type: 'select', opts: [['snake', '贪吃蛇'], ['2048', '2048'], ['whack', '打地鼠'], ['memory', '记忆翻牌']] },
+    gameKind: { k: 'gameKind', label: '玩法', type: 'select', opts: [
+      ['snake', '贪吃蛇'], ['2048', '2048'], ['whack', '打地鼠'], ['memory', '记忆翻牌'],
+      ['quiz', '答题闯关'], ['mine', '扫雷'], ['breakout', '打砖块'], ['gomoku', '五子棋']
+    ] },
+    g3Mode: { k: 'g3Mode', label: '玩法', type: 'select', opts: [
+      ['maze', '第一人称迷宫'], ['runner', '3D 跑酷'], ['builder', '方块建造']
+    ] },
+    g3H: { k: 'g3H', label: '画布高度', type: 'range', min: 320, max: 720, unit: 'px' },
+    g3Speed: { k: 'g3Speed', label: '速度 / 难度', type: 'range', min: 1, max: 5 },
+    g3Time: { k: 'g3Time', label: '时限', type: 'range', min: 20, max: 180, unit: '秒' },
+    g3Jump: { k: 'g3Jump', label: '跳跃力', type: 'range', min: 3, max: 9 },
+    g3Fov: { k: 'g3Fov', label: '视场角', type: 'range', min: 55, max: 100, unit: '°' },
+    g3Fog: { k: 'g3Fog', label: '雾浓度', type: 'range', min: 0, max: 100 },
+    g3Targets: { k: 'g3Targets', label: '目标数量', type: 'range', min: 0, max: 20,
+      hint: '迷宫里最多收集几个；0 表示全部收集完才算通关' },
+    g3Level: { k: 'g3Level', label: '关卡地图', type: 'textarea',
+      hint: '# 是墙，. 是空地，G 是目标，S 是出生点。每行一个字符串，行数不限' },
+    g3Start: { k: 'g3Start', label: '按钮文案', type: 'text' },
+    g3Over: { k: 'g3Over', label: '结束标题', type: 'text' },
+    g3Touch: { k: 'g3Touch', label: '触屏按钮', type: 'select', opts: [['1', '显示'], ['0', '隐藏']] },
+    g3Sky: { k: 'g3Sky', label: '天空 / 雾色', type: 'color' },
+    g3Ground: { k: 'g3Ground', label: '地面色', type: 'color' },
+    g3Wall: { k: 'g3Wall', label: '墙 / 障碍色', type: 'color' },
+    g3Accent: { k: 'g3Accent', label: '强调色', type: 'color' },
+    memFaces: { k: 'memFaces', label: '卡面内容', type: 'textarea', hint: '一行一个，共 8 个，填 emoji 或短文字；重复会自动去重，不够会补默认水果' },
+    whackFace: { k: 'whackFace', label: '敲击目标', type: 'text', hint: '填一个 emoji，比如 🐹 或 🐟；留空用默认圆点' },
+    whackBomb: { k: 'whackBomb', label: '干扰项', type: 'text', hint: '填一个 emoji，点中扣 1 条命；留空则不出现' },
+    quizItems: { k: 'quizItems', label: '题库', type: 'rows', cols: ['题目', '选项（用 / 分隔）', '正确项序号'], long: 1,
+      hint: '每行一题；选项用斜杠分隔，正确项填 1 开始的序号。答完所有题按正确率结算' },
+    mineCols: { k: 'mineCols', label: '横向格数', type: 'range', min: 6, max: 16, unit: '格' },
+    mineRows: { k: 'mineRows', label: '纵向格数', type: 'range', min: 6, max: 16, unit: '格' },
+    mineCount: { k: 'mineCount', label: '地雷数', type: 'range', min: 3, max: 60, unit: '个' },
+    brkRows: { k: 'brkRows', label: '砖块行数', type: 'range', min: 3, max: 7, unit: '行' },
+    brkPaddle: { k: 'brkPaddle', label: '挡板宽度', type: 'range', min: 40, max: 160, unit: 'px' },
+    gomokuSize: { k: 'gomokuSize', label: '棋盘路数', type: 'select', opts: [['11', '11 路'], ['13', '13 路'], ['15', '15 路'], ['19', '19 路']] },
+    gomokuAI: { k: 'gomokuAI', label: '电脑对手', type: 'seg', opts: [['0', '双人对下'], ['1', '人机对战']] },
     gameH: { k: 'gameH', label: '画布高度', type: 'range', min: 280, max: 640, unit: 'px' },
     gameSpeed: { k: 'gameSpeed', label: '速度 / 难度', type: 'range', min: 1, max: 5, unit: '档' },
     gameLives: { k: 'gameLives', label: '生命数', type: 'range', min: 1, max: 5, unit: '条', hint: '贪吃蛇 / 打地鼠用；记忆翻牌不消耗生命' },
@@ -2107,6 +2142,8 @@
       fields: ['title', 'desc', 'gameKind', 'gameH', 'gameSpeed', 'gameLives', 'gameTime',
         'gameTouch', 'gameStart', 'gameOver', 'gameHud', 'gameBg', 'color', 'accent',
         'radius', 'padY', 'padX', 'bg',
+        'memFaces', 'whackFace', 'whackBomb', 'quizItems',
+        'mineCols', 'mineRows', 'mineCount', 'brkRows', 'brkPaddle', 'gomokuSize', 'gomokuAI',
         'gameSubmit', 'gameTable', 'gameNameField', 'gameScoreField', 'gamePlayer'],
       d: { title: '贪吃蛇', desc: '方向键或滑动控制，吃到光点得分。', gameKind: 'snake',
         gameH: 420, gameSpeed: 3, gameLives: 3, gameTime: 60, gameTouch: '1',
@@ -2114,7 +2151,12 @@
         gameBg: '#070d18', color: '#dbe7ff', accent: '#5ce1e6',
         radius: 16, padY: 32, padX: 24, bg: '',
         gameSubmit: '0', gameTable: 'scores', gameNameField: 'name', gameScoreField: 'score',
-        gamePlayer: '' } }
+        gamePlayer: '',
+        memFaces: '🍎\n🍋\n🍇\n🍉\n🥝\n🍑\n🍒\n🥑',
+        whackFace: '🐹', whackBomb: '💣',
+        quizItems: '这家店开了几年 | 3 年 / 5 年 / 8 年 | 2\n招牌是什么 | 拿铁 / 手冲 / 气泡水 | 2\n周末几点开门 | 09:00 / 10:00 / 11:00 | 1',
+        mineCols: 10, mineRows: 10, mineCount: 14, brkRows: 5, brkPaddle: 84,
+        gomokuSize: '15', gomokuAI: '1' } }
   ];
   var AICOMP = [
     { type: 'aichat', label: 'AI 助手', ico: '✨', tone: 'violet', g: 'show',
@@ -2129,7 +2171,20 @@
         aiHeight: 480, aiAccent: '#5ce1e6', aiBg: '#0b1322', color: '#dfe9ff', radius: 16,
         aiApi: '', aiMem: 6, padY: 32, padX: 24, bg: '' } }
   ];
-  ASSETS = ASSETS.concat(DATACOMP).concat(ATOMS).concat(MUI).concat(EXTRA).concat(SHAPES).concat(UICOMP).concat(GAMECOMP).concat(AICOMP);
+  var GAME3COMP = [
+    { type: 'game3d', label: '3D 游戏', ico: '🧊', tone: 'violet', g: 'show',
+      fields: ['title', 'desc', 'g3Mode', 'g3H', 'g3Speed', 'g3Time', 'g3Jump',
+        'g3Fov', 'g3Fog', 'g3Targets', 'g3Level', 'g3Start', 'g3Over', 'g3Touch',
+        'g3Sky', 'g3Ground', 'g3Wall', 'g3Accent', 'color', 'radius', 'padY', 'padX', 'bg'],
+      d: { title: '3D 迷宫', desc: '拖动转视角，WASD 移动，把发光方块全部收集。',
+        g3Mode: 'maze', g3H: 480, g3Speed: 3, g3Time: 90, g3Jump: 5,
+        g3Fov: 72, g3Fog: 55, g3Targets: 0,
+        g3Level: '###########\n#.........#\n#.###.###.#\n#...#.#...#\n###.#.#.###\n#...#G#...#\n#.#.###.#.#\n#G......#G#\n#.#####.#.#\n#.........#\n###########',
+        g3Start: '进入场景', g3Over: '结束', g3Touch: '1',
+        g3Sky: '#070d18', g3Ground: '#101b2e', g3Wall: '#243d5c', g3Accent: '#5ce1e6',
+        color: '#dbe7ff', radius: 16, padY: 32, padX: 24, bg: '' } }
+  ];
+  ASSETS = ASSETS.concat(DATACOMP).concat(ATOMS).concat(MUI).concat(EXTRA).concat(SHAPES).concat(UICOMP).concat(GAMECOMP).concat(GAME3COMP).concat(AICOMP);
   /* 所有组件都能接数据库：给每个组件补一组通用数据字段。
      容器没有自己的内容；数据列表 / 数据表单 / 图表 / 指标已经有专门的数据设置，不重复加。 */
   var DB_KEYS = ['dbOn', 'dbTable', 'dbKey', 'dbBase', 'dbLimit', 'dbOrder', 'dbDir', 'dbCols', 'dbEmpty',
@@ -6346,7 +6401,18 @@
         'box-shadow:0 8px 26px color-mix(in srgb,var(--wr-g-accent,#5ce1e6) 38%,transparent);transition:transform .16s}',
       '.wr-g-start:hover{transform:translateY(-1px)}',
       '.wr-game-pad[hidden]{display:none!important}',
-      '.wr-game[data-wr-game="whack"] .wr-game-pad,.wr-game[data-wr-game="memory"] .wr-game-pad{display:none!important}',
+      /* 点选 / 棋盘类玩法不需要方向盘，留着只会占地方 */
+      '.wr-game[data-wr-game="whack"] .wr-game-pad,' +
+        '.wr-game[data-wr-game="memory"] .wr-game-pad,' +
+        '.wr-game[data-wr-game="quiz"] .wr-game-pad,' +
+        '.wr-game[data-wr-game="mine"] .wr-game-pad,' +
+        '.wr-game[data-wr-game="gomoku"] .wr-game-pad{display:none!important}',
+      /* 打砖块只要左右两个键 */
+      '.wr-game[data-wr-game="breakout"] .wr-game-pad{grid-template-columns:repeat(2,72px);grid-template-rows:52px}',
+      '.wr-game[data-wr-game="breakout"] .wr-game-pad button[data-gd="up"],' +
+        '.wr-game[data-wr-game="breakout"] .wr-game-pad button[data-gd="down"]{display:none}',
+      '.wr-game[data-wr-game="breakout"] .wr-game-pad button[data-gd="left"]{grid-column:1;grid-row:1}',
+      '.wr-game[data-wr-game="breakout"] .wr-game-pad button[data-gd="right"]{grid-column:2;grid-row:1}',
       '.wr-game-pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);' +
         'gap:8px;justify-content:center;margin-top:12px}',
       '.wr-game-pad button{border:1px solid rgba(130,170,230,.28);background:rgba(12,22,42,.7);' +
@@ -6355,6 +6421,18 @@
       '.wr-game-pad button[data-gd="left"]{grid-column:1;grid-row:2}',
       '.wr-game-pad button[data-gd="down"]{grid-column:2;grid-row:2}',
       '.wr-game-pad button[data-gd="right"]{grid-column:3;grid-row:2}',
+      /* ===== 20261210b 3D 游戏画布 ===== */
+      '.wr-g3 .wr-game-stage{background:#070d18}',
+      '.wr-g3 .wr-game-stage::before{content:"";position:absolute;inset:0;pointer-events:none;' +
+        'background:radial-gradient(120% 88% at 50% 0%,rgba(44,80,128,.42),rgba(7,13,24,0) 68%)}',
+      '.wr-g3-cv{display:block;width:100%;height:100%;cursor:grab;touch-action:none}',
+      '.wr-g3-cv:active{cursor:grabbing}',
+      '.wr-g3-hint{margin:2px 0 14px;font-size:12px;letter-spacing:.02em;opacity:.7;color:inherit}',
+      '.wr-g3-pad{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}',
+      '.wr-g3-pad.is-two{grid-template-columns:repeat(2,1fr)}',
+      '.wr-g3-pad button{border:1px solid rgba(130,170,230,.28);background:rgba(12,22,42,.7);' +
+        'color:var(--wr-g-ink,#dbe7ff);border-radius:12px;padding:10px 0;font-size:15px;cursor:pointer}',
+      '.wr-g3-pad button.is-on{border-color:var(--wr-g-accent,#5ce1e6);color:var(--wr-g-accent,#5ce1e6)}',
       /* ===== 20261210a AI 助手 ===== */
       '.wr-ai{position:relative;font-size:14px;line-height:1.65;text-align:left}',
       '.wr-ai.is-float{position:fixed;bottom:24px;z-index:70}',
@@ -6462,6 +6540,7 @@
       ['.wr-hud', 'gap:10px;padding:12px!important'],
       ['.wr-rank-row', 'grid-template-columns:22px minmax(0,1fr) auto;gap:8px'],
       ['.wr-game-pad', 'display:grid'],
+      ['.wr-g3-pad', 'display:grid'],
       ['.wr-game-head b', 'font-size:16px'],
       ['.wr-chat-side', 'padding:12px 8px'],
       ['.wr-awards-grid', 'grid-template-columns:1fr!important'],
@@ -10078,6 +10157,10 @@
           gKey = String(p.dbKey || '').trim();
         }
         var gBtn = p.gameStart || '开始游戏';
+        var gFaces = String(p.memFaces || '').trim();
+        var gQuiz = rowsOf(p.quizItems).map(function (r) { return r.join(' | '); }).join('\n').trim();
+        var gFace = String(p.whackFace || '').trim();
+        var gBomb = String(p.whackBomb || '').trim();
         var gPad = '<div class="wr-game-pad"' + (gTouch ? '' : ' hidden') + '>' +
           '<button type="button" data-gd="up" aria-label="上">▲</button>' +
           '<button type="button" data-gd="left" aria-label="左">◀</button>' +
@@ -10090,6 +10173,15 @@
           (gApi ? ' data-api="' + esc(gApi) + '" data-key="' + esc(gKey) + '"' +
             ' data-nf="' + esc(p.gameNameField || 'name') + '" data-sf="' + esc(p.gameScoreField || 'score') + '"' +
             ' data-pn="' + esc(p.gamePlayer || '玩家') + '"' : '') +
+          ' data-faces="' + esc(gFaces) + '" data-quiz="' + esc(gQuiz) + '"' +
+          ' data-face="' + esc(gFace) + '" data-bomb="' + esc(gBomb) + '"' +
+          ' data-mc="' + Math.max(6, Math.min(16, Math.round(cnum(p, 'mineCols') || 10))) + '"' +
+          ' data-mr="' + Math.max(6, Math.min(16, Math.round(cnum(p, 'mineRows') || 10))) + '"' +
+          ' data-mm="' + Math.max(3, Math.min(60, Math.round(cnum(p, 'mineCount') || 14))) + '"' +
+          ' data-br="' + Math.max(3, Math.min(7, Math.round(cnum(p, 'brkRows') || 5))) + '"' +
+          ' data-bp="' + Math.max(40, Math.min(160, Math.round(cnum(p, 'brkPaddle') || 84))) + '"' +
+          ' data-gs="' + Math.max(9, Math.min(19, Math.round(cnum(p, 'gomokuSize') || 15))) + '"' +
+          ' data-ai="' + (String(p.gomokuAI || '1') === '1' ? '1' : '0') + '"' +
           ' style="' + css({
             '--wr-g-ink': p.color || '#dbe7ff', '--wr-g-accent': gAcc,
             'border-radius': (Math.round(cnum(p, 'radius')) || 16) + 'px'
@@ -10106,6 +10198,68 @@
           '<p class="wr-g-desc">' + nl(p.desc || '') + '</p>' +
           '<button type="button" class="wr-g-start">' + esc(gBtn) + '</button>' +
           '</div></div></div>' + gPad + '</div>';
+        break;
+      }
+      case 'game3d': {
+        var g3Mode = ['maze', 'runner', 'builder'].indexOf(String(p.g3Mode)) >= 0 ? String(p.g3Mode) : 'maze';
+        var g3H = Math.max(320, Math.min(720, Math.round(cnum(p, 'g3H') || 480)));
+        var g3Touch = String(p.g3Touch || '1') === '1';
+        var g3Acc = safeColor(p.g3Accent) || page.accent;
+        var g3Speed = Math.max(1, Math.min(5, Math.round(cnum(p, 'g3Speed') || 3)));
+        var g3Time = Math.max(20, Math.min(180, Math.round(cnum(p, 'g3Time') || 90)));
+        var g3Jump = Math.max(3, Math.min(9, Math.round(cnum(p, 'g3Jump') || 5)));
+        var g3Fov = Math.max(55, Math.min(100, Math.round(cnum(p, 'g3Fov') || 72)));
+        var g3Fog = Math.max(0, Math.min(100, Math.round(cnum(p, 'g3Fog') || 55)));
+        var g3Tg = Math.max(0, Math.min(20, Math.round(cnum(p, 'g3Targets') || 0)));
+        var g3Pad = '';
+        if (g3Touch) {
+          if (g3Mode === 'builder') {
+            g3Pad = '<div class="wr-g3-pad is-two">' +
+              '<button type="button" data-g3a="put">放置</button>' +
+              '<button type="button" data-g3a="del">拆除</button></div>';
+          } else if (g3Mode === 'runner') {
+            g3Pad = '<div class="wr-g3-pad">' +
+              '<button type="button" data-g3a="left">◀</button>' +
+              '<button type="button" data-g3a="down">蹲</button>' +
+              '<button type="button" data-g3a="up">跳</button>' +
+              '<button type="button" data-g3a="right">▶</button></div>';
+          } else {
+            g3Pad = '<div class="wr-g3-pad">' +
+              '<button type="button" data-g3a="up">▲</button>' +
+              '<button type="button" data-g3a="left">◀</button>' +
+              '<button type="button" data-g3a="down">▼</button>' +
+              '<button type="button" data-g3a="right">▶</button></div>';
+          }
+        }
+        var g3Hint = g3Mode === 'maze' ? '拖动转视角，WASD / 方向键移动'
+          : (g3Mode === 'runner' ? '左右换道，上跳 / 下蹲' : '拖动转视角，点击放置，滚轮缩放');
+        inner = '<div class="wr-game wr-g3" data-wr-g3="' + esc(g3Mode) + '"' +
+          ' data-h="' + g3H + '" data-speed="' + g3Speed + '" data-time="' + g3Time + '"' +
+          ' data-jump="' + g3Jump + '" data-fov="' + g3Fov + '" data-fog="' + g3Fog + '"' +
+          ' data-targets="' + g3Tg + '" data-touch="' + (g3Touch ? '1' : '0') + '"' +
+          ' data-level="' + esc(String(p.g3Level || '')) + '"' +
+          ' data-sky="' + esc(safeColor(p.g3Sky) || '#070d18') + '"' +
+          ' data-ground="' + esc(safeColor(p.g3Ground) || '#101b2e') + '"' +
+          ' data-wall="' + esc(safeColor(p.g3Wall) || '#243d5c') + '"' +
+          ' data-accent="' + esc(g3Acc) + '" data-over="' + esc(p.g3Over || '结束') + '"' +
+          ' style="' + css({
+            '--wr-g-ink': p.color || '#dbe7ff', '--wr-g-accent': g3Acc,
+            'border-radius': (Math.round(cnum(p, 'radius')) || 16) + 'px'
+          }) + '">' +
+          (p.title || p.desc ? '<div class="wr-game-head"><b style="' + css({ color: p.color || page.text }) + '">' +
+            esc(p.title || '') + '</b>' + (p.desc ? '<span style="' + css({ color: p.color || page.text }) + '">' +
+              nl(p.desc) + '</span>' : '') + '</div>' : '') +
+          '<div class="wr-game-bar"><span class="wr-g-score">0</span>' +
+            '<span class="wr-g-lives"></span>' +
+            '<span class="wr-g-time">' + (g3Mode === 'builder' ? '自由' : g3Time) + '</span></div>' +
+          '<div class="wr-game-stage" style="' + css({ height: g3H + 'px', background: paint(p.g3Sky, '#070d18') }) + '">' +
+          '<canvas class="wr-game-cv wr-g3-cv"></canvas>' +
+          '<div class="wr-game-mask is-on"><div class="wr-game-card">' +
+          '<b class="wr-g-title">' + esc(p.title || '3D 场景') + '</b>' +
+          '<p class="wr-g-desc">' + nl(p.desc || '') + '</p>' +
+          '<p class="wr-g3-hint">' + esc(g3Hint) + '</p>' +
+          '<button type="button" class="wr-g-start">' + esc(p.g3Start || '进入场景') + '</button>' +
+          '</div></div></div>' + g3Pad + '</div>';
         break;
       }
       case 'aichat': {
@@ -12191,6 +12345,20 @@
     });
     // 这些是「组件自己的细节参数」，类型是 seg / color，如果按类型分组会被打散到
     // 外观和布局里，改一个图片比例要滚半天。单独收进「细节」组，放在内容下面。
+    /* 游戏组件的内容字段只属于某一种玩法，别的玩法下不显示，面板才不啰嗦 */
+    if (b.type === 'game' || b.type === 'game3d') {
+      var nowKind = String(b.type === 'game3d' ? (b.p.g3Mode || 'maze') : (b.p.gameKind || 'snake'));
+      var KIND_OF = {
+        memFaces: 'memory', whackFace: 'whack', whackBomb: 'whack', quizItems: 'quiz',
+        mineCols: 'mine', mineRows: 'mine', mineCount: 'mine',
+        brkRows: 'breakout', brkPaddle: 'breakout',
+        gomokuSize: 'gomoku', gomokuAI: 'gomoku',
+        g3Level: 'maze', g3Targets: 'maze', g3Jump: 'runner'
+      };
+      normalFields = normalFields.filter(function (k) {
+        return !KIND_OF[k] || KIND_OF[k] === nowKind;
+      });
+    }
     var DETAIL_KEYS = ['imgRatio', 'imgFit', 'imgHover', 'gRatio', 'gHover', 'gCaption',
       'tbZebra', 'tbCompact', 'tbFirstBold', 'iconBg', 'iconShape', 'cardBorder',
       'btnIcon', 'btnIconPos', 'btnHover'];
@@ -17428,11 +17596,12 @@
   }
 
   function gameFlags() {
-    var n = { any: 0 };
+    var n = { any: 0, any3: 0 };
     (function walk(list) {
       (list || []).forEach(function (b) {
         if (!b) return;
         if (b.type === 'game') n.any++;
+        if (b.type === 'game3d') n.any3++;
         if (b.children) walk(b.children);
       });
     })(state.blocks);
@@ -17646,6 +17815,18 @@
       var nf = root.getAttribute('data-nf') || 'name';
       var sf = root.getAttribute('data-sf') || 'score';
       var pn = root.getAttribute('data-pn') || '玩家';
+      var faces = (root.getAttribute('data-faces') || '').split(/[\r\n]+/)
+        .map(function (x) { return String(x).trim(); }).filter(Boolean);
+      var quizRaw = root.getAttribute('data-quiz') || '';
+      var wFace = root.getAttribute('data-face') || '';
+      var wBomb = root.getAttribute('data-bomb') || '';
+      var mineC = Math.max(6, Math.min(16, +root.getAttribute('data-mc') || 10));
+      var mineR = Math.max(6, Math.min(16, +root.getAttribute('data-mr') || 10));
+      var mineM = Math.max(3, Math.min(60, +root.getAttribute('data-mm') || 14));
+      var brkR = Math.max(3, Math.min(7, +root.getAttribute('data-br') || 5));
+      var brkP = Math.max(40, Math.min(160, +root.getAttribute('data-bp') || 84));
+      var gSize = Math.max(9, Math.min(19, +root.getAttribute('data-gs') || 15));
+      var gAI = root.getAttribute('data-ai') === '1';
 
       var stage = root.querySelector('.wr-game-stage');
       var cvs = root.querySelector('.wr-game-cv');
@@ -17711,6 +17892,10 @@
         else if (kind === '2048') gmInit();
         else if (kind === 'whack') wkInit();
         else if (kind === 'memory') mmInit();
+        else if (kind === 'quiz') quInit();
+        else if (kind === 'mine') miInit();
+        else if (kind === 'breakout') bkInit();
+        else if (kind === 'gomoku') gkInit();
         draw();
       }
 
@@ -17808,21 +17993,47 @@
       }
 
       /* ---- 打地鼠 ---- */
-      var WK = { active: -1, until: 0, next: 0 };
-      function wkInit() { WK.active = -1; WK.until = 0; WK.next = 0; }
+      var WK = { active: -1, until: 0, next: 0, bomb: -1, bUntil: 0, bNext: 0 };
+      function wkInit() {
+        WK.active = -1; WK.until = 0; WK.next = 0;
+        WK.bomb = -1; WK.bUntil = 0; WK.bNext = 0;
+      }
       function wkStep() {
         if (S.now > WK.next) {
-          WK.active = Math.floor(Math.random() * 9);
+          var slot;
+          do { slot = Math.floor(Math.random() * 9); } while (slot === WK.bomb);
+          WK.active = slot;
           WK.until = S.now + Math.max(520, 1150 - speed * 110);
           WK.next = WK.until + Math.max(260, 760 - speed * 90);
         }
         if (WK.active >= 0 && S.now > WK.until) WK.active = -1;
+        /* 干扰项：填了「干扰项」才出现，点中扣一条命 */
+        if (wBomb) {
+          if (S.now > WK.bNext) {
+            var bs;
+            do { bs = Math.floor(Math.random() * 9); } while (bs === WK.active);
+            WK.bomb = bs;
+            WK.bUntil = S.now + Math.max(420, 1000 - speed * 90);
+            WK.bNext = WK.bUntil + Math.max(380, 880 - speed * 80);
+          }
+          if (WK.bomb >= 0 && S.now > WK.bUntil) WK.bomb = -1;
+        }
       }
 
       /* ---- 记忆翻牌 ---- */
       var MM = { cards: [], open: [], done: 0, moves: 0, wait: 0 };
       function mmInit() {
-        var pool = ['🍎', '🍇', '🍋', '🍒', '🥝', '🍑', '🍍', '🥥'];
+        /* 卡面来自属性面板「卡面内容」：一行一个，去重后取前 8 个，不够用默认水果补 */
+        var pool = [], seen = {};
+        (faces && faces.length ? faces : []).forEach(function (f) {
+          var k = String(f || '').trim();
+          if (!k || seen[k] || pool.length >= 8) return;
+          seen[k] = 1; pool.push(k.slice(0, 4));
+        });
+        ['🍎', '🍇', '🍋', '🍒', '🥝', '🍑', '🍍', '🥥', '🍉', '🍓', '🥑', '🥕', '🌵', '🐚']
+          .forEach(function (f) {
+            if (pool.length < 8 && !seen[f]) { seen[f] = 1; pool.push(f); }
+          });
         var deck = pool.concat(pool);
         for (var i = deck.length - 1; i > 0; i--) {
           var j = Math.floor(Math.random() * (i + 1));
@@ -17847,6 +18058,247 @@
           }
         }
         draw();
+      }
+
+
+      /* ================= 答题闯关（20261210b） ================= */
+      var QU = { list: [], idx: 0, picked: -1, right: 0, wait: 0, rects: [] };
+      function quParse() {
+        var out = [];
+        String(quizRaw || '').split(/\r?\n/).forEach(function (line) {
+          var t = String(line || '').trim();
+          if (!t || t.indexOf('|') < 0) return;
+          var cols = t.split('|');
+          var q = String(cols[0] || '').trim();
+          var opts = String(cols[1] || '').split('/').map(function (x) { return String(x).trim(); }).filter(Boolean);
+          var ans = parseInt(String(cols[2] || '1').trim(), 10);
+          if (!isFinite(ans)) ans = 1;
+          if (!q || opts.length < 2) return;
+          opts = opts.slice(0, 4);
+          out.push({ q: q, opts: opts, a: Math.max(0, Math.min(opts.length - 1, ans - 1)) });
+        });
+        return out;
+      }
+      function quInit() {
+        QU.list = quParse();
+        if (!QU.list.length) {
+          QU.list = [{ q: '题库还没填。在右侧属性面板的「题库」里写几道题，每行一道。', opts: ['知道了'], a: 0 }];
+        }
+        QU.idx = 0; QU.picked = -1; QU.right = 0; QU.wait = 0; QU.rects = [];
+      }
+      /* canvas 里手动折行：中文没有空格，按字符宽度算 */
+      function wrapLine(text, maxW, font) {
+        ctx.font = font;
+        var lines = [], cur = '';
+        String(text || '').split('').forEach(function (ch) {
+          if (ch === '\n') { if (cur) lines.push(cur); cur = ''; return; }
+          var t = cur + ch;
+          if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = ch; }
+          else cur = t;
+        });
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      /* ================= 扫雷（20261210b） ================= */
+      var MI = { c: 10, r: 10, m: 14, g: [], open: [], flag: [], first: true, left: 0 };
+      function miInit() {
+        MI.c = Math.max(6, Math.min(16, mineC));
+        MI.r = Math.max(6, Math.min(16, mineR));
+        MI.m = Math.max(3, Math.min(MI.c * MI.r - 4, mineM));
+        MI.g = []; MI.open = []; MI.flag = []; MI.first = true; MI.left = MI.c * MI.r;
+        for (var i = 0; i < MI.c * MI.r; i++) { MI.g.push(0); MI.open.push(0); MI.flag.push(0); }
+      }
+      function miBury(safe) {
+        var n = MI.c * MI.r, placed = 0, guard = 0;
+        var sc = safe % MI.c, sr = Math.floor(safe / MI.c);
+        while (placed < MI.m && guard < 8000) {
+          guard++;
+          var k = Math.floor(Math.random() * n);
+          if (MI.g[k] === -1) continue;
+          /* 第一次点的格子及周围不放雷，避免开局就死 */
+          if (Math.abs(k % MI.c - sc) <= 1 && Math.abs(Math.floor(k / MI.c) - sr) <= 1) continue;
+          MI.g[k] = -1; placed++;
+        }
+        for (var i = 0; i < n; i++) {
+          if (MI.g[i] === -1) continue;
+          var c = i % MI.c, r = Math.floor(i / MI.c), cnt = 0;
+          for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              var nc = c + dx, nr = r + dy;
+              if (nc < 0 || nr < 0 || nc >= MI.c || nr >= MI.r) continue;
+              if (MI.g[nr * MI.c + nc] === -1) cnt++;
+            }
+          }
+          MI.g[i] = cnt;
+        }
+        MI.first = false;
+      }
+      function miReveal(i) {
+        if (i < 0 || i >= MI.c * MI.r) return;
+        if (MI.open[i] || MI.flag[i]) return;
+        MI.open[i] = 1; MI.left--;
+        if (MI.g[i] === 0) {
+          var c = i % MI.c, r = Math.floor(i / MI.c);
+          for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              var nc = c + dx, nr = r + dy;
+              if (nc < 0 || nr < 0 || nc >= MI.c || nr >= MI.r) continue;
+              var ni = nr * MI.c + nc;
+              if (!MI.open[ni] && MI.g[ni] !== -1 && !MI.flag[ni]) miReveal(ni);
+            }
+          }
+        }
+      }
+
+      /* ================= 打砖块（20261210b） ================= */
+      var BK = { px: 0, pw: 84, bx: 0, by: 0, vx: 0, vy: 0, rad: 6, bricks: [], cols: 8, rows: 5, alive: 0, ready: 0 };
+      function bkInit() {
+        BK.pw = Math.max(40, Math.min(160, brkP));
+        BK.px = (W - BK.pw) / 2;
+        BK.bx = W / 2; BK.by = Hh - 80; BK.rad = Math.max(5, Math.min(9, W / 70));
+        var sp = 0.16 + speed * 0.045;
+        BK.vx = (Math.random() > 0.5 ? 1 : -1) * sp * 0.62;
+        BK.vy = -sp;
+        BK.rows = brkR;
+        BK.cols = Math.max(5, Math.min(10, Math.floor(W / 58)));
+        BK.bricks = []; BK.alive = 0;
+        var bw = W / BK.cols, bh = Math.max(14, Math.min(22, Hh / 26));
+        for (var r = 0; r < BK.rows; r++) {
+          for (var c = 0; c < BK.cols; c++) {
+            BK.bricks.push({ x: c * bw + 2, y: 28 + r * (bh + 6), w: bw - 4, h: bh, r: r });
+            BK.alive++;
+          }
+        }
+        BK.ready = S.now + 700;   /* 开局给 0.7 秒看清楚 */
+      }
+      function bkStep(dt) {
+        if (S.now < BK.ready) return;
+        var k = Math.min(3, dt / 16);
+        var ox = BK.bx, oy = BK.by;
+        BK.bx += BK.vx * k; BK.by += BK.vy * k;
+        if (BK.bx < BK.rad) { BK.bx = BK.rad; BK.vx = Math.abs(BK.vx); }
+        if (BK.bx > W - BK.rad) { BK.bx = W - BK.rad; BK.vx = -Math.abs(BK.vx); }
+        if (BK.by < BK.rad) { BK.by = BK.rad; BK.vy = Math.abs(BK.vy); }
+        var py = Hh - 26;
+        if (BK.vy > 0 && BK.by + BK.rad >= py && BK.by + BK.rad <= py + 18 &&
+            BK.bx >= BK.px - BK.rad && BK.bx <= BK.px + BK.pw + BK.rad) {
+          BK.by = py - BK.rad;
+          BK.vy = -Math.abs(BK.vy);
+          var off = (BK.bx - (BK.px + BK.pw / 2)) / (BK.pw / 2);
+          BK.vx = off * Math.max(0.12, Math.abs(BK.vy) * 0.92);
+          if (Math.abs(BK.vx) < 0.05) BK.vx = 0.05;
+        }
+        for (var i = 0; i < BK.bricks.length; i++) {
+          var b = BK.bricks[i];
+          if (!b) continue;
+          if (BK.bx + BK.rad > b.x && BK.bx - BK.rad < b.x + b.w &&
+              BK.by + BK.rad > b.y && BK.by - BK.rad < b.y + b.h) {
+            /* 从哪边进来就从哪边弹回去 */
+            if (oy + BK.rad <= b.y || oy - BK.rad >= b.y + b.h) BK.vy = -BK.vy;
+            else BK.vx = -BK.vx;
+            BK.bricks[i] = null; BK.alive--;
+            S.score += 5; bar();
+            if (BK.alive <= 0) { end('砖块全部击碎'); return; }
+            break;
+          }
+        }
+        if (BK.by - BK.rad > Hh + 10) {
+          S.lives--; bar();
+          if (S.lives <= 0) { end('球掉光了'); return; }
+          BK.bx = BK.px + BK.pw / 2; BK.by = Hh - 80;
+          BK.vx = 0; BK.vy = -Math.abs(BK.vy || 0.2);
+          BK.ready = S.now + 500;
+        }
+      }
+      function bkPaddleTo(x) {
+        BK.px = Math.max(0, Math.min(W - BK.pw, x - BK.pw / 2));
+      }
+
+      /* ================= 五子棋（20261210b） ================= */
+      var GK = { n: 15, board: [], turn: 1, win: 0, ai: true, last: -1, wait: 0 };
+      function gkInit() {
+        GK.n = Math.max(9, Math.min(19, gSize));
+        GK.board = [];
+        for (var i = 0; i < GK.n * GK.n; i++) GK.board.push(0);
+        GK.turn = 1; GK.win = 0; GK.ai = gAI; GK.last = -1; GK.wait = 0;
+      }
+      function gkRun(i, who) {
+        var n = GK.n, c = i % n, r = Math.floor(i / n);
+        var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+        for (var d = 0; d < 4; d++) {
+          var cnt = 1, dx = dirs[d][0], dy = dirs[d][1];
+          for (var s1 = 1; s1 < 9; s1++) {
+            var c1 = c + dx * s1, r1 = r + dy * s1;
+            if (c1 < 0 || r1 < 0 || c1 >= n || r1 >= n || GK.board[r1 * n + c1] !== who) break;
+            cnt++;
+          }
+          for (var s2 = 1; s2 < 9; s2++) {
+            var c2 = c - dx * s2, r2 = r - dy * s2;
+            if (c2 < 0 || r2 < 0 || c2 >= n || r2 >= n || GK.board[r2 * n + c2] !== who) break;
+            cnt++;
+          }
+          if (cnt >= 5) return true;
+        }
+        return false;
+      }
+      function gkLineScore(i, who) {
+        var n = GK.n, c = i % n, r = Math.floor(i / n);
+        var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]], best = 0;
+        for (var d = 0; d < 4; d++) {
+          var cnt = 1, dx = dirs[d][0], dy = dirs[d][1];
+          for (var s1 = 1; s1 < 5; s1++) {
+            var c1 = c + dx * s1, r1 = r + dy * s1;
+            if (c1 < 0 || r1 < 0 || c1 >= n || r1 >= n || GK.board[r1 * n + c1] !== who) break;
+            cnt++;
+          }
+          for (var s2 = 1; s2 < 5; s2++) {
+            var c2 = c - dx * s2, r2 = r - dy * s2;
+            if (c2 < 0 || r2 < 0 || c2 >= n || r2 >= n || GK.board[r2 * n + c2] !== who) break;
+            cnt++;
+          }
+          if (cnt > best) best = cnt;
+        }
+        return best;
+      }
+      function gkDrop(i) {
+        if (i < 0 || i >= GK.n * GK.n || GK.board[i] || GK.win) return;
+        var who = GK.turn;
+        GK.board[i] = who; GK.last = i;
+        if (gkRun(i, who)) {
+          GK.win = who;
+          if (who === 1) S.score += 100;
+          bar();
+          end(who === 1 ? '五子连珠，你赢了' : '电脑赢了');
+          return;
+        }
+        GK.turn = who === 1 ? 2 : 1;
+        if (GK.ai && GK.turn === 2) GK.wait = S.now + 280;
+      }
+      function gkAiMove() {
+        var n = GK.n, best = -1, bs = -1e9;
+        var mid = Math.floor(n / 2);
+        for (var i = 0; i < n * n; i++) {
+          if (GK.board[i]) continue;
+          var near = false;
+          for (var dy = -2; dy <= 2 && !near; dy++) {
+            for (var dx = -2; dx <= 2; dx++) {
+              var nc = i % n + dx, nr = Math.floor(i / n) + dy;
+              if (nc < 0 || nr < 0 || nc >= n || nr >= n) continue;
+              if (GK.board[nr * n + nc]) { near = true; break; }
+            }
+          }
+          if (!near && i !== mid * n + mid) continue;
+          var mine = gkLineScore(i, 2), his = gkLineScore(i, 1);
+          var s2 = Math.pow(mine, 2.4) * 1.15 + Math.pow(his, 2.6);
+          if (s2 > bs) { bs = s2; best = i; }
+        }
+        if (best < 0) {
+          for (var j = 0; j < n * n; j++) if (!GK.board[j]) { best = j; break; }
+        }
+        if (best >= 0) gkDrop(best);
       }
 
       /* ---- 绘制 ---- */
@@ -17893,12 +18345,30 @@
             var hx = (h % 3) * cw + cw / 2, hy = Math.floor(h / 3) * ch + ch / 2;
             ctx.fillStyle = 'rgba(255,255,255,.05)';
             ctx.beginPath(); ctx.ellipse(hx, hy + ch * 0.12, cw * 0.3, ch * 0.16, 0, 0, 6.3); ctx.fill();
+            var ics = Math.min(cw, ch) * 0.52;
+            var emoFont = Math.round(ics * 0.9) + 'px "Apple Color Emoji","Segoe UI Emoji",system-ui,sans-serif';
             if (h === WK.active) {
+              /* 先垫一层半透明亮底：emoji 和背景色接近时也能一眼看到目标 */
+              ctx.globalAlpha = 0.22;
               ctx.fillStyle = acc;
-              ctx.beginPath(); ctx.arc(hx, hy, Math.min(cw, ch) * 0.24, 0, 6.3); ctx.fill();
-              ctx.fillStyle = '#04101f';
-              ctx.beginPath(); ctx.arc(hx - cw * 0.07, hy - ch * 0.04, 3, 0, 6.3); ctx.fill();
-              ctx.beginPath(); ctx.arc(hx + cw * 0.07, hy - ch * 0.04, 3, 0, 6.3); ctx.fill();
+              ctx.beginPath(); ctx.arc(hx, hy, ics * 0.52, 0, 6.3); ctx.fill();
+              ctx.globalAlpha = 1;
+              if (wFace) {
+                ctx.font = emoFont;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(wFace, hx, hy + ch * 0.03);
+              } else {
+                ctx.fillStyle = acc;
+                ctx.beginPath(); ctx.arc(hx, hy, ics * 0.46, 0, 6.3); ctx.fill();
+                ctx.fillStyle = '#04101f';
+                ctx.beginPath(); ctx.arc(hx - cw * 0.07, hy - ch * 0.04, 3, 0, 6.3); ctx.fill();
+                ctx.beginPath(); ctx.arc(hx + cw * 0.07, hy - ch * 0.04, 3, 0, 6.3); ctx.fill();
+              }
+            }
+            if (wBomb && h === WK.bomb) {
+              ctx.font = Math.round(ics * 0.86) + 'px "Apple Color Emoji","Segoe UI Emoji",system-ui,sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(wBomb, hx, hy + ch * 0.03);
             }
           }
         } else if (kind === 'memory') {
@@ -17915,8 +18385,132 @@
             if (open && MM.cards[m]) ctx.fillText(MM.cards[m], mx + mc / 2, my + mc / 2);
             else if (!open) ctx.fillText('?', mx + mc / 2, my + mc / 2);
           }
+
+        } else if (kind === 'quiz') {
+          var qz = QU.list[QU.idx] || QU.list[0];
+          if (!qz) return;
+          var padx = 16;
+          /* 注意：字号要单独存变量。直接 parseFloat(qf) 会先匹配到字重 600，行高变成 870，选项全被挤出画布 */
+          var qfs = Math.round(Math.max(14, Math.min(20, W / 24)));
+          var qf = '600 ' + qfs + 'px system-ui,sans-serif';
+          var qlines = wrapLine(qz.q, W - padx * 2 - 40, qf);
+          var lh = Math.round(qfs * 1.45);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.font = qf; ctx.fillStyle = inkC;
+          qlines.forEach(function (ln, i) { ctx.fillText(ln, padx, 18 + i * lh); });
+          var oy = 18 + qlines.length * lh + 14;
+          var nOpt = qz.opts.length;
+          var oh = Math.max(32, Math.min(58, (Hh - oy - 22) / nOpt - 8));
+          QU.rects = [];
+          qz.opts.forEach(function (op, i) {
+            var ry = oy + i * (oh + 8);
+            if (ry + oh > Hh - 6) return;
+            var isRight = QU.picked >= 0 && i === qz.a;
+            var isWrong = QU.picked === i && i !== qz.a;
+            /* 选项框不铺满整行：宽屏上限制到 520 并居中，读起来不散 */
+            var bw = Math.min(W - padx * 2, 520);
+            var bx = Math.round((W - bw) / 2);
+            ctx.fillStyle = isRight ? 'rgba(49,208,127,.24)' : isWrong ? 'rgba(255,90,110,.22)' : 'rgba(255,255,255,.07)';
+            ctx.fillRect(bx, ry, bw, oh);
+            ctx.strokeStyle = isRight ? '#31d07f' : isWrong ? '#ff5a6e' : 'rgba(255,255,255,.15)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(bx + .5, ry + .5, bw - 1, oh - 1);
+            ctx.fillStyle = inkC;
+            ctx.font = Math.round(Math.min(17, oh * 0.44)) + 'px system-ui,sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(op, W / 2, ry + oh / 2);
+            QU.rects.push({ x: bx, y: ry, w: bw, h: oh });
+          });
+          ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+          ctx.font = '12px system-ui,sans-serif'; ctx.fillStyle = acc;
+          ctx.fillText((QU.idx + 1) + ' / ' + QU.list.length, W - 10, 8);
+        } else if (kind === 'mine') {
+          var cw2 = W / MI.c, ch2 = Hh / MI.r;
+          var fs = Math.round(Math.min(cw2, ch2) * 0.52);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          for (var mi = 0; mi < MI.c * MI.r; mi++) {
+            var mx2 = (mi % MI.c) * cw2, my2 = Math.floor(mi / MI.c) * ch2;
+            var opened = MI.open[mi];
+            if (opened) {
+              ctx.fillStyle = MI.g[mi] === -1 ? 'rgba(255,90,110,.35)' : 'rgba(255,255,255,.06)';
+            } else {
+              ctx.fillStyle = 'rgba(255,255,255,.14)';
+            }
+            ctx.fillRect(mx2 + 1, my2 + 1, cw2 - 2, ch2 - 2);
+            if (opened) {
+              if (MI.g[mi] === -1) {
+                ctx.font = fs + 'px system-ui,sans-serif';
+                ctx.fillStyle = '#ff5a6e';
+                ctx.fillText('✳', mx2 + cw2 / 2, my2 + ch2 / 2);
+              } else if (MI.g[mi] > 0) {
+                var cols2 = ['', '#7fb2ff', '#4dd08a', '#ff8a5c', '#c77dff', '#ffd166', '#5ce1e6', '#ff5a6e', '#aaa'];
+                ctx.font = '700 ' + fs + 'px system-ui,sans-serif';
+                ctx.fillStyle = cols2[MI.g[mi]] || inkC;
+                ctx.fillText(String(MI.g[mi]), mx2 + cw2 / 2, my2 + ch2 / 2);
+              }
+            } else if (MI.flag[mi]) {
+              ctx.font = fs + 'px system-ui,sans-serif';
+              ctx.fillStyle = acc;
+              ctx.fillText('⚑', mx2 + cw2 / 2, my2 + ch2 / 2);
+            }
+          }
+        } else if (kind === 'breakout') {
+          var bh2 = Math.max(14, Math.min(22, Hh / 26));
+          BK.bricks.forEach(function (b) {
+            if (!b) return;
+            var t2 = b.r / Math.max(1, BK.rows - 1);
+            ctx.fillStyle = 'rgba(92,225,230,' + (0.85 - t2 * 0.45) + ')';
+            ctx.fillRect(b.x, b.y, b.w, b.h);
+          });
+          /* 挡板 */
+          ctx.fillStyle = inkC;
+          ctx.fillRect(BK.px, Hh - 26, BK.pw, 8);
+          /* 球 */
+          ctx.fillStyle = acc;
+          ctx.shadowColor = acc; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(BK.bx, BK.by, BK.rad, 0, 6.3); ctx.fill();
+          ctx.shadowBlur = 0;
+          if (S.now < BK.ready) {
+            ctx.fillStyle = inkC; ctx.globalAlpha = .55;
+            ctx.font = '13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('准备好，球要来了', W / 2, Hh / 2);
+            ctx.globalAlpha = 1;
+          }
+        } else if (kind === 'gomoku') {
+          var gn = GK.n;
+          var gcell = Math.min((W - 16) / gn, (Hh - 16) / gn);
+          var gox = (W - gcell * gn) / 2, goy = (Hh - gcell * gn) / 2;
+          ctx.strokeStyle = 'rgba(255,255,255,.16)';
+          ctx.lineWidth = 1;
+          for (var g1 = 0; g1 < gn; g1++) {
+            ctx.beginPath();
+            ctx.moveTo(gox + gcell / 2, goy + gcell / 2 + g1 * gcell);
+            ctx.lineTo(gox + gcell / 2 + (gn - 1) * gcell, goy + gcell / 2 + g1 * gcell);
+            ctx.moveTo(gox + gcell / 2 + g1 * gcell, goy + gcell / 2);
+            ctx.lineTo(gox + gcell / 2 + g1 * gcell, goy + gcell / 2 + (gn - 1) * gcell);
+            ctx.stroke();
+          }
+          for (var gi = 0; gi < gn * gn; gi++) {
+            var v = GK.board[gi];
+            if (!v) continue;
+            var gx = gox + gcell / 2 + (gi % gn) * gcell;
+            var gy = goy + gcell / 2 + Math.floor(gi / gn) * gcell;
+            ctx.beginPath();
+            ctx.arc(gx, gy, gcell * 0.4, 0, 6.3);
+            ctx.fillStyle = v === 1 ? acc : 'rgba(255,255,255,.86)';
+            ctx.fill();
+            if (gi === GK.last) {
+              ctx.strokeStyle = '#ff8a5c'; ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+          }
+          ctx.fillStyle = inkC; ctx.globalAlpha = .5;
+          ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.fillText(GK.ai ? '人机对战 · 你执亮色' : '双人 · 轮流落子', 10, 8);
+          ctx.globalAlpha = 1;
         }
       }
+
 
       /* ---- 主循环 ---- */
       function loop(now) {
@@ -17935,6 +18529,20 @@
           if (MM.wait && S.now > MM.wait) {
             MM.wait = 0; MM.open = []; draw();
           }
+        } else if (kind === 'quiz') {
+          if (QU.picked >= 0 && QU.wait && S.now > QU.wait) {
+            QU.wait = 0; QU.picked = -1; QU.idx++;
+            if (QU.idx >= QU.list.length) { end('答对 ' + QU.right + ' / ' + QU.list.length + ' 题'); return; }
+          }
+        } else if (kind === 'breakout') {
+          if (held.l) bkPaddleTo(BK.px + BK.pw / 2 - dt * 0.55);
+          if (held.r) bkPaddleTo(BK.px + BK.pw / 2 + dt * 0.55);
+          bkStep(dt);
+        } else if (kind === 'gomoku') {
+          if (GK.wait && S.now > GK.wait) {
+            GK.wait = 0;
+            if (!GK.win) gkAiMove();
+          }
         }
         bar();
         draw();
@@ -17944,7 +18552,19 @@
       if (!S.timer) S.timer = setInterval(function () { loop(performance.now()); }, 33);
 
       /* ---- 输入 ---- */
+      var held = { l: false, r: false };
+      document.addEventListener('keyup', function (e) {
+        var k = e.key;
+        if (k === 'ArrowLeft' || k === 'a' || k === 'A') held.l = false;
+        if (k === 'ArrowRight' || k === 'd' || k === 'D') held.r = false;
+      });
       function turn(dx, dy) {
+        if (kind === 'breakout') {
+          if (dx < 0) held.l = true;
+          if (dx > 0) held.r = true;
+          if (dx) bkPaddleTo(BK.px + BK.pw / 2 + dx * 26);
+          return;
+        }
         if (kind === 'snake') {
           if (SN.dir.x === -dx && SN.dir.y === -dy) return;
           SN.nd = { x: dx, y: dy };
@@ -17976,19 +18596,45 @@
       cvs.addEventListener('touchstart', function (e) {
         if (!S.playing) return;
         var t = e.touches[0]; tx = t.clientX; ty = t.clientY; tracking = true;
-        if (kind === 'whack' || kind === 'memory') { e.preventDefault(); tap(t.clientX, t.clientY); }
+        if (['whack', 'memory', 'quiz', 'mine', 'gomoku', 'breakout'].indexOf(kind) >= 0) {
+          e.preventDefault(); tap(t.clientX, t.clientY);
+        }
+      }, { passive: false });
+      cvs.addEventListener('touchmove', function (e) {
+        if (!S.playing || kind !== 'breakout') return;
+        e.preventDefault();
+        var t3 = e.touches[0];
+        var r3 = cvs.getBoundingClientRect();
+        bkPaddleTo((t3.clientX - r3.left) * (W / r3.width));
       }, { passive: false });
       cvs.addEventListener('touchend', function (e) {
         if (!S.playing || !tracking) return;
+        if (kind === 'breakout') { tracking = false; held.l = held.r = false; return; }
         tracking = false;
         var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
         if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
         if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
         else turn(0, dy > 0 ? 1 : -1);
       });
+      cvs.addEventListener('contextmenu', function (e) {
+        if (kind !== 'mine' || !S.playing) return;
+        e.preventDefault();
+        var r2 = cvs.getBoundingClientRect();
+        var bx = (e.clientX - r2.left) * (W / r2.width), by = (e.clientY - r2.top) * (Hh / r2.height);
+        var cc = Math.floor(bx / (W / MI.c)), rr = Math.floor(by / (Hh / MI.r));
+        if (cc < 0 || rr < 0 || cc >= MI.c || rr >= MI.r) return;
+        var idx2 = rr * MI.c + cc;
+        if (MI.open[idx2]) return;
+        MI.flag[idx2] = MI.flag[idx2] ? 0 : 1;
+        draw();
+      });
       cvs.addEventListener('mousedown', function (e) {
         if (!S.playing) return;
-        if (kind === 'whack' || kind === 'memory') tap(e.clientX, e.clientY);
+        if (e.button === 2) return;
+        if (kind === 'whack' || kind === 'memory' || kind === 'quiz' || kind === 'mine' ||
+            kind === 'gomoku' || kind === 'breakout') {
+          tap(e.clientX, e.clientY);
+        }
       });
       function tap(cx, cy) {
         var r = cvs.getBoundingClientRect();
@@ -17998,11 +18644,58 @@
           var col = Math.floor(x / cw), row = Math.floor(y / ch);
           var idx = row * 3 + col;
           if (idx === WK.active) { S.score += 10; WK.active = -1; bar(); }
+          else if (wBomb && idx === WK.bomb) {
+            WK.bomb = -1;
+            S.lives = Math.max(0, S.lives - 1);
+            bar();
+            if (S.lives <= 0) { end('点到干扰项，生命用完了'); return; }
+          }
         } else if (kind === 'memory') {
           var mc = Math.min(W, Hh) / 4;
           var ox = (W - mc * 4) / 2, oy = (Hh - mc * 4) / 2;
           var c = Math.floor((x - ox) / mc), rw = Math.floor((y - oy) / mc);
           if (c >= 0 && c < 4 && rw >= 0 && rw < 4) mmFlip(rw * 4 + c);
+        } else if (kind === 'quiz') {
+          var qq = QU.list[QU.idx];
+          if (!qq || QU.picked >= 0) return;
+          for (var qi = 0; qi < (QU.rects || []).length; qi++) {
+            var rc = QU.rects[qi];
+            if (x >= rc.x && x <= rc.x + rc.w && y >= rc.y && y <= rc.y + rc.h) {
+              QU.picked = qi;
+              if (qi === qq.a) { S.score += 10; QU.right++; }
+              else { S.lives = Math.max(0, S.lives - 1); }
+              bar();
+              if (S.lives <= 0) { end('生命用完了'); return; }
+              QU.wait = S.now + 700;
+              return;
+            }
+          }
+        } else if (kind === 'mine') {
+          var mc2 = Math.floor(x / (W / MI.c)), mr2 = Math.floor(y / (Hh / MI.r));
+          if (mc2 < 0 || mr2 < 0 || mc2 >= MI.c || mr2 >= MI.r) return;
+          var midx = mr2 * MI.c + mc2;
+          if (MI.first) miBury(midx);
+          if (MI.flag[midx]) return;
+          if (MI.g[midx] === -1) {
+            MI.open[midx] = 1;
+            end('踩到雷了');
+            draw();
+            return;
+          }
+          miReveal(midx);
+          if (MI.left <= MI.m) {
+            S.score += 40;
+            end('全部扫完');
+          }
+        } else if (kind === 'breakout') {
+          bkPaddleTo(x);
+        } else if (kind === 'gomoku') {
+          var gc = Math.min((W - 16) / GK.n, (Hh - 16) / GK.n);
+          var gx0 = (W - gc * GK.n) / 2, gy0 = (Hh - gc * GK.n) / 2;
+          var gcx = Math.round((x - gx0 - gc / 2) / gc), gcy = Math.round((y - gy0 - gc / 2) / gc);
+          if (gcx < 0 || gcy < 0 || gcx >= GK.n || gcy >= GK.n) return;
+          if (GK.ai && GK.turn === 2) return;
+          gkDrop(gcy * GK.n + gcx);
         }
       }
 
@@ -18019,8 +18712,654 @@
       draw();
     });
   }
+function wrGame3dRun() {
+  var roots = [].slice.call(document.querySelectorAll('[data-wr-g3]'));
+  if (!roots.length) return;
+  var activeRoot = null;
+
+  /* ================= 矩阵 ================= */
+  function mI() { var m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; }
+  function mMul(a, b) {
+    var o = new Float32Array(16), i, j, k, s;
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
+      s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k];
+      o[i * 4 + j] = s;
+    }
+    return o;
+  }
+  function mT(x, y, z) { var m = mI(); m[12] = x; m[13] = y; m[14] = z; return m; }
+  function mRY(a) { var c = Math.cos(a), s = Math.sin(a), m = mI(); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; }
+  function mRX(a) { var c = Math.cos(a), s = Math.sin(a), m = mI(); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; }
+  function mS(x, y, z) { var m = mI(); m[0] = x; m[5] = y; m[10] = z; return m; }
+  function mP(f, asp, n, fr) {
+    var t = 1 / Math.tan(f / 2), m = new Float32Array(16);
+    m[0] = t / asp; m[5] = t; m[10] = (fr + n) / (n - fr); m[11] = -1; m[14] = 2 * fr * n / (n - fr);
+    return m;
+  }
+  function viewFrom(cx, cy, cz, yaw, pitch) {
+    return mMul(mMul(mRX(-pitch), mRY(-yaw)), mT(-cx, -cy, -cz));
+  }
+  function v3(x, y, z) { return { x: x, y: y, z: z }; }
+  function nrm(v) {
+    var l = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) || 1;
+    return v3(v.x / l, v.y / l, v.z / l);
+  }
+
+  /* ================= 几何 ================= */
+  var FACE = [
+    [0, 0, 1, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5],
+    [0, 0, -1, 0.5, -0.5, -0.5, -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5],
+    [1, 0, 0, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5],
+    [-1, 0, 0, -0.5, -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5],
+    [0, 1, 0, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5],
+    [0, -1, 0, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5]
+  ];
+  function boxInto(pos, nor, idx, cx, cy, cz, sx, sy, sz) {
+    var base = pos.length / 3, f, k, a;
+    for (f = 0; f < 6; f++) {
+      a = FACE[f];
+      for (k = 0; k < 4; k++) {
+        pos.push(cx + a[3 + k * 3] * sx, cy + a[4 + k * 3] * sy, cz + a[5 + k * 3] * sz);
+        nor.push(a[0], a[1], a[2]);
+      }
+      idx.push(base + f * 4, base + f * 4 + 1, base + f * 4 + 2,
+        base + f * 4, base + f * 4 + 2, base + f * 4 + 3);
+    }
+  }
+  function planeInto(pos, nor, idx, cx, cz, size, y) {
+    var base = pos.length / 3, h = size / 2;
+    pos.push(cx - h, y, cz - h, cx + h, y, cz - h, cx + h, y, cz + h, cx - h, y, cz + h);
+    for (var i = 0; i < 4; i++) nor.push(0, 1, 0);
+    idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  }
+
+  var VS = 'attribute vec3 aPos;attribute vec3 aNorm;uniform mat4 uMVP;uniform mat4 uModel;' +
+    'varying vec3 vN;varying vec3 vW;void main(){vec4 w=uModel*vec4(aPos,1.0);vW=w.xyz;' +
+    'vN=mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNorm;gl_Position=uMVP*vec4(aPos,1.0);}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vW;' +
+    'uniform vec3 uColor;uniform vec3 uLight;uniform vec3 uFog;uniform vec3 uCam;' +
+    'uniform vec2 uFogR;uniform float uEmis;uniform float uGrid;' +
+    'void main(){vec3 n=normalize(vN);vec3 l=normalize(uLight);vec3 v=normalize(uCam-vW);' +
+    'float d=max(dot(n,l),0.0);float vd=max(dot(n,v),0.0);' +
+    'vec3 c=uColor*(0.30+d*0.72+vd*0.52);' +
+    'float rim=pow(1.0-vd,2.0)*0.30;c+=uColor*rim;' +
+    'if(uGrid>0.5){vec2 g=abs(fract(vW.xz)-0.5);float ln=smoothstep(0.46,0.5,max(g.x,g.y));c+=uColor*ln*1.5;}' +
+    'if(uEmis>0.5){c=uColor*1.4;}' +
+    'float dist=length(uCam-vW);float f=clamp((dist-uFogR.x)/max(uFogR.y-uFogR.x,0.001),0.0,1.0);' +
+    'c=mix(c,uFog,f);gl_FragColor=vec4(c,1.0);}';
+
+  function shader(gl, type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(s) || 'shader');
+    }
+    return s;
+  }
+  function makeProg(gl) {
+    var p = gl.createProgram();
+    gl.attachShader(p, shader(gl, gl.VERTEX_SHADER, VS));
+    gl.attachShader(p, shader(gl, gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
+    return p;
+  }
+  function makeMesh(gl, pos, nor, idx) {
+    var m = { c: idx.length };
+    m.v = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.v);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+    m.n = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.n);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nor), gl.STATIC_DRAW);
+    m.i = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    return m;
+  }
+  function dropMesh(gl, m) {
+    if (!m) return;
+    gl.deleteBuffer(m.v); gl.deleteBuffer(m.n); gl.deleteBuffer(m.i);
+  }
+  function fit(cv, gl) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    var w = cv.clientWidth || (cv.parentNode ? cv.parentNode.clientWidth : 0) || 640;
+    var h = cv.clientHeight || (cv.parentNode ? cv.parentNode.clientHeight : 0) || 360;
+    var cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    gl.viewport(0, 0, cw, ch);
+    return cw / Math.max(1, ch);
+  }
+  function rgb(hex, k) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return [1, 1, 1];
+    var v = parseInt(m[1], 16);
+    return [Math.min(1, (v >> 16 & 255) / 255 * k), Math.min(1, (v >> 8 & 255) / 255 * k), Math.min(1, (v & 255) / 255 * k)];
+  }
+  function arg(el, k, d) {
+    var v = parseFloat(el.getAttribute('data-' + k));
+    return isFinite(v) ? v : d;
+  }
+
+  /* ================= 实例 ================= */
+  function boot(root) {
+    var mode = root.getAttribute('data-wr-g3') || 'maze';
+    var cf = {
+      speed: arg(root, 'speed', 3),
+      time: arg(root, 'time', 90),
+      fov: arg(root, 'fov', 72),
+      fog: arg(root, 'fog', 55),
+      jump: arg(root, 'jump', 5),
+      targets: arg(root, 'targets', 0),
+      level: (root.getAttribute('data-level') || '').replace(/\\n/g, '\n'),
+      sky: root.getAttribute('data-sky') || '#070d18',
+      ground: root.getAttribute('data-ground') || '#101b2e',
+      wall: root.getAttribute('data-wall') || '#243d5c',
+      accent: root.getAttribute('data-accent') || '#5ce1e6',
+      touch: root.getAttribute('data-touch') === '1',
+      over: root.getAttribute('data-over') || '游戏结束'
+    };
+    var cv = root.querySelector('.wr-g3-cv');
+    var mask = root.querySelector('.wr-game-mask');
+    var btn = root.querySelector('.wr-g-start');
+    var elScore = root.querySelector('.wr-g-score');
+    var elTime = root.querySelector('.wr-g-time');
+    var elLives = root.querySelector('.wr-g-lives');
+    if (!cv) return;
+
+    var gl = null;
+    try {
+      gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }) || cv.getContext('experimental-webgl');
+    } catch (e) { gl = null; }
+    if (!gl) {
+      root.setAttribute('data-g3-fail', '1');
+      if (mask) {
+        mask.classList.add('is-on');
+        var dz = mask.querySelector('.wr-g-desc');
+        if (dz) dz.textContent = '当前环境不支持 WebGL，3D 玩法跑不起来。换新版 Chrome / Safari 再试。';
+        if (btn) btn.style.display = 'none';
+      }
+      return;
+    }
+    var prog = makeProg(gl);
+    gl.useProgram(prog);
+    var aPos = gl.getAttribLocation(prog, 'aPos');
+    var aNor = gl.getAttribLocation(prog, 'aNorm');
+    gl.enableVertexAttribArray(aPos);
+    gl.enableVertexAttribArray(aNor);
+    var U = {};
+    ['uMVP', 'uModel', 'uColor', 'uLight', 'uFog', 'uCam', 'uFogR', 'uEmis', 'uGrid'].forEach(function (k) {
+      U[k] = gl.getUniformLocation(prog, k);
+    });
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.uniform3fv(U.uLight, [-0.42, 0.86, 0.28]);
+
+    cv.__gl = gl;
+    var S = {
+      playing: false, over: false, score: 0, left: cf.time,
+      timer: null, keys: {}, drag: null, last: 0, vp: mI(), asp: 1
+    };
+
+    function drawMesh(m, model, color, opt) {
+      opt = opt || {};
+      gl.uniformMatrix4fv(U.uMVP, false, mMul(S.vp, model));
+      gl.uniformMatrix4fv(U.uModel, false, model);
+      gl.uniform3fv(U.uColor, color);
+      gl.uniform1f(U.uEmis, opt.emis ? 1 : 0);
+      gl.uniform1f(U.uGrid, opt.grid ? 1 : 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.n); gl.vertexAttribPointer(aNor, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i);
+      gl.drawElements(gl.TRIANGLES, m.c, gl.UNSIGNED_SHORT, 0);
+    }
+    function boxAt(x, y, z, sx, sy, sz, color, opt) {
+      drawMesh(CUBE, mMul(mT(x, y, z), mS(sx, sy, sz)), color, opt);
+    }
+    function env(cam, near, far) {
+      var sky = rgb(cf.sky, 1);
+      gl.uniform3fv(U.uCam, cam);
+      gl.uniform3fv(U.uFog, sky);
+      gl.uniform2fv(U.uFogR, [near, far]);
+      gl.clearColor(sky[0], sky[1], sky[2], 1);
+    }
+    function hud() {
+      if (elScore) elScore.textContent = String(S.score);
+      if (elTime) elTime.textContent = mode === 'builder' ? '自由' : String(Math.max(0, Math.round(S.left)));
+    }
+    function stopLoop() {
+      if (S.timer) { clearInterval(S.timer); S.timer = null; }
+    }
+    function done() {
+      S.playing = false; S.over = true;
+      stopLoop();
+      if (mask) {
+        var t = mask.querySelector('.wr-g-title');
+        if (t) t.textContent = cf.over + ' · ' + S.score + ' 分';
+        if (btn) btn.textContent = '再玩一次';
+        mask.classList.add('is-on');
+      }
+    }
+
+    /* ---------- 迷宫 ---------- */
+    var MZ = null;
+    /* 一格的世界尺寸。格子设成 1 的时候人挤在缝里，视野全是一面墙；
+       放大到 2.4 之后才有走廊的纵深。 */
+    var CS = 2.4;
+    var WALLH = 2.6;
+    function buildMaze() {
+      var txt = cf.level && cf.level.trim() ? cf.level : '###########\n#.........#\n#.###.###.#\n#...#.#...#\n###.#.#.###\n#...#G#...#\n#.#.###.#.#\n#G......#G#\n#.#####.#.#\n#.........#\n###########';
+      var rows = txt.replace(/\r/g, '').split('\n').filter(function (r) { return r.replace(/\s/g, '').length; });
+      var w = 1, grid = [], goals = [], startCell = null;
+      rows.forEach(function (r) { if (r.length > w) w = r.length; });
+      rows.forEach(function (r, z) {
+        var line = [];
+        for (var x = 0; x < w; x++) {
+          var ch = r.charAt(x) || '#';
+          if (ch === '#' || ch === 'X') line.push(1);
+          else {
+            line.push(0);
+            if (ch === 'G') goals.push({ x: x, z: z, got: false });
+            if (ch === 'S') startCell = { x: x, z: z };
+          }
+        }
+        grid.push(line);
+      });
+      if (!startCell) {
+        for (var z2 = 0; z2 < grid.length && !startCell; z2++) {
+          for (var x2 = 0; x2 < w; x2++) {
+            if (!grid[z2][x2]) { startCell = { x: x2, z: z2 }; break; }
+          }
+        }
+      }
+      if (!startCell) startCell = { x: 1, z: 1 };
+      if (cf.targets > 0) goals = goals.slice(0, cf.targets);
+      /* 出生朝向：转到第一个能走的方向。否则一进场就贴着墙，按前进像卡住 */
+      var yaw0 = 0;
+      if (startCell.z > 0 && grid[startCell.z - 1] && !grid[startCell.z - 1][startCell.x]) yaw0 = 0;
+      else if (startCell.z < grid.length - 1 && grid[startCell.z + 1] && !grid[startCell.z + 1][startCell.x]) yaw0 = Math.PI;
+      else if (startCell.x > 0 && !grid[startCell.z][startCell.x - 1]) yaw0 = Math.PI / 2;
+      else if (startCell.x < w - 1 && !grid[startCell.z][startCell.x + 1]) yaw0 = -Math.PI / 2;
+      var pos = [], nor = [], idx = [];
+      for (var zz = 0; zz < grid.length; zz++) {
+        for (var xx = 0; xx < w; xx++) {
+          if (grid[zz][xx]) boxInto(pos, nor, idx, (xx + 0.5) * CS, WALLH / 2, (zz + 0.5) * CS, CS, WALLH, CS);
+        }
+      }
+      var fp = [], fn = [], fi = [];
+      planeInto(fp, fn, fi, w * CS / 2, grid.length * CS / 2, Math.max(w, grid.length) * CS * 2.2, 0);
+      MZ = {
+        g: grid, w: w, h: grid.length,
+        goals: goals.map(function (g) { return { x: (g.x + 0.5) * CS, z: (g.z + 0.5) * CS, got: false }; }),
+        sx: (startCell.x + 0.5) * CS, sz: (startCell.z + 0.5) * CS,
+        x: (startCell.x + 0.5) * CS, z: (startCell.z + 0.5) * CS,
+        yaw: yaw0, yaw0: yaw0, pitch: 0, total: goals.length,
+        walls: makeMesh(gl, pos, nor, idx), floor: makeMesh(gl, fp, fn, fi)
+      };
+    }
+    function resetMaze() {
+      MZ.goals.forEach(function (g) { g.got = false; });
+      MZ.x = MZ.sx; MZ.z = MZ.sz; MZ.yaw = MZ.yaw0; MZ.pitch = 0;
+    }
+    function solid(x, z) {
+      var c = Math.floor(x / CS), r = Math.floor(z / CS);
+      if (r < 0 || r >= MZ.h || c < 0 || c >= MZ.w) return true;
+      return !!MZ.g[r][c];
+    }
+    function blocked(x, z) {
+      var r = 0.52;
+      return solid(x - r, z - r) || solid(x + r, z - r) || solid(x - r, z + r) || solid(x + r, z + r);
+    }
+    function mazeStep(dt) {
+      var sp = (1.2 + cf.speed * 0.5) * CS * 0.7;
+      var fx = -Math.sin(MZ.yaw), fz = -Math.cos(MZ.yaw);
+      var rx = Math.cos(MZ.yaw), rz = -Math.sin(MZ.yaw);
+      var mx = 0, mz = 0, K = S.keys;
+      if (K['w'] || K['arrowup']) { mx += fx; mz += fz; }
+      if (K['s'] || K['arrowdown']) { mx -= fx; mz -= fz; }
+      if (K['a'] || K['arrowleft']) { mx -= rx; mz -= rz; }
+      if (K['d'] || K['arrowright']) { mx += rx; mz += rz; }
+      var l = Math.sqrt(mx * mx + mz * mz);
+      if (l > 0.001) {
+        mx = mx / l * sp * dt; mz = mz / l * sp * dt;
+        if (!blocked(MZ.x + mx, MZ.z)) MZ.x += mx;
+        if (!blocked(MZ.x, MZ.z + mz)) MZ.z += mz;
+      }
+      var all = true;
+      MZ.goals.forEach(function (g) {
+        if (!g.got && Math.hypot(g.x - MZ.x, g.z - MZ.z) < 1.1) { g.got = true; S.score += 15; }
+        if (!g.got) all = false;
+      });
+      if (MZ.total && all) done();
+    }
+    function mazeDraw() {
+      var ey = 1.62;
+      S.vp = mMul(mP(cf.fov * Math.PI / 180, S.asp, 0.06, 90), viewFrom(MZ.x, ey, MZ.z, MZ.yaw, MZ.pitch));
+      env([MZ.x, ey, MZ.z], 5, 5 + cf.fog * 0.34);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      drawMesh(MZ.floor, mI(), rgb(cf.ground, 1), { grid: true });
+      drawMesh(MZ.walls, mI(), rgb(cf.wall, 1), {});
+      var t = performance.now() / 500;
+      MZ.goals.forEach(function (g) {
+        if (g.got) return;
+        boxAt(g.x, 1.05 + Math.sin(t + g.x) * 0.2, g.z, 0.55, 0.55, 0.55, rgb(cf.accent, 1), { emis: true });
+      });
+    }
+
+    /* ---------- 跑酷 ---------- */
+    var RN = null;
+    function buildRunner() {
+      var pos = [], nor = [], idx = [];
+      planeInto(pos, nor, idx, 0, -32, 130, 0);
+      RN = { floor: makeMesh(gl, pos, nor, idx), obs: [], lane: 1, x: 0, y: 0, vy: 0, duck: 0, dist: 0, spawn: 0.5, speed: 8,
+        lanes: [-1.7, 0, 1.7] };
+    }
+    function resetRunner() {
+      RN.obs = []; RN.lane = 1; RN.x = 0; RN.y = 0; RN.vy = 0; RN.duck = 0; RN.dist = 0; RN.spawn = 0.6;
+      /* 开场先摆两个在视野里，否则前两秒一片空跑道 */
+      RN.obs.push({ z: -13, lane: 0, high: false });
+      RN.obs.push({ z: -24, lane: 2, high: true });
+    }
+    function runnerJump() { if (RN.y <= 0.001) RN.vy = 6.6 + cf.jump * 0.3; }
+    function runnerStep(dt) {
+      RN.speed = Math.min(19, 6.4 + cf.speed * 0.85 + RN.dist * 0.03);
+      RN.dist += RN.speed * dt;
+      RN.x += (RN.lanes[RN.lane] - RN.x) * Math.min(1, dt * 13);
+      if (RN.vy !== 0 || RN.y > 0) {
+        RN.vy -= 26 * dt;
+        RN.y += RN.vy * dt;
+        if (RN.y <= 0) { RN.y = 0; RN.vy = 0; }
+      }
+      if (RN.duck > 0) RN.duck = Math.max(0, RN.duck - dt);
+      RN.spawn -= dt;
+      if (RN.spawn <= 0) {
+        RN.spawn = Math.max(0.5, 1.45 - RN.dist * 0.005);
+        var lane = Math.floor(Math.random() * 3);
+        /* 不要连续堵满三条道，留一条能过 */
+        if (RN.obs.length && RN.obs[RN.obs.length - 1].lane === lane && Math.random() < 0.6) {
+          lane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+        }
+        RN.obs.push({ z: -56, lane: lane, high: Math.random() < 0.4 });
+      }
+      for (var i = RN.obs.length - 1; i >= 0; i--) {
+        var o = RN.obs[i];
+        o.z += RN.speed * dt;
+        if (o.z > 2.4) { RN.obs.splice(i, 1); S.score += 5; continue; }
+        if (Math.abs(o.z) < 0.6 && o.lane === RN.lane) {
+          if (o.high) { if (RN.duck <= 0) { done(); return; } }
+          else if (RN.y < 0.6) { done(); return; }
+        }
+      }
+    }
+    function runnerDraw() {
+      var cy = 2.15, cz = 4.7;
+      S.vp = mMul(mP(cf.fov * Math.PI / 180, S.asp, 0.08, 95), viewFrom(RN.x * 0.55, cy, cz, 0, -0.17));
+      env([RN.x * 0.55, cy, cz], 16, 16 + cf.fog * 0.4);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      drawMesh(RN.floor, mI(), rgb(cf.ground, 1), { grid: true });
+      RN.lanes.forEach(function (lx) {
+        boxAt(lx, 0.01, -30, 0.05, 0.02, 110, rgb(cf.accent, 0.45), { emis: true });
+      });
+      var ph = RN.duck > 0 ? 0.44 : 0.92;
+      boxAt(RN.x, ph / 2 + RN.y, 0, 0.54, ph, 0.54, rgb(cf.accent, 1), {});
+      RN.obs.forEach(function (o) {
+        var lx = RN.lanes[o.lane];
+        if (o.high) boxAt(lx, 1.52, o.z, 1.26, 0.34, 0.7, rgb(cf.wall, 1.6), {});
+        else boxAt(lx, 0.38, o.z, 1.06, 0.76, 0.7, rgb(cf.wall, 1.18), {});
+      });
+    }
+
+    /* ---------- 建造 ---------- */
+    var BD = null;
+    function buildBuilder() {
+      var pos = [], nor = [], idx = [];
+      planeInto(pos, nor, idx, 8, 8, 24, -0.002);
+      BD = { blocks: {}, yaw: 0.7, pitch: 0.62, dist: 11, tx: 8, ty: 0, tz: 8, hot: null, mode: 0,
+        floor: makeMesh(gl, pos, nor, idx), mesh: null };
+    }
+    function rebuildBlocks() {
+      var pos = [], nor = [], idx = [], k, p;
+      for (k in BD.blocks) {
+        if (!BD.blocks.hasOwnProperty(k)) continue;
+        p = k.split(',');
+        boxInto(pos, nor, idx, +p[0] + 0.5, +p[1] + 0.5, +p[2] + 0.5, 0.97, 0.97, 0.97);
+      }
+      dropMesh(gl, BD.mesh);
+      BD.mesh = pos.length ? makeMesh(gl, pos, nor, idx) : null;
+      S.score = Object.keys(BD.blocks).length;
+    }
+    function resetBuilder() {
+      BD.blocks = {}; BD.yaw = 0.7; BD.pitch = 0.62; BD.dist = 11;
+      BD.hot = null; BD.mode = 0; rebuildBlocks();
+    }
+    function camPos() {
+      var cp = Math.cos(BD.pitch), sp = Math.sin(BD.pitch);
+      return v3(BD.tx + BD.dist * cp * Math.sin(BD.yaw), BD.ty + BD.dist * sp, BD.tz + BD.dist * cp * Math.cos(BD.yaw));
+    }
+    function pick() {
+      var cp = camPos();
+      var d = nrm(v3(BD.tx - cp.x, BD.ty - cp.y, BD.tz - cp.z));
+      var best = null, bestT = 1e9, k, p, i, mn, mx, t0, t1, o, dv, ta, tb, tmp, ok;
+      for (k in BD.blocks) {
+        if (!BD.blocks.hasOwnProperty(k)) continue;
+        p = k.split(','); mn = [+p[0], +p[1], +p[2]]; mx = [+p[0] + 1, +p[1] + 1, +p[2] + 1];
+        t0 = -1e9; t1 = 1e9; ok = true;
+        for (i = 0; i < 3; i++) {
+          o = i === 0 ? cp.x : i === 1 ? cp.y : cp.z;
+          dv = i === 0 ? d.x : i === 1 ? d.y : d.z;
+          if (Math.abs(dv) < 1e-6) {
+            if (o < mn[i] || o > mx[i]) { ok = false; break; }
+          } else {
+            ta = (mn[i] - o) / dv; tb = (mx[i] - o) / dv;
+            if (ta > tb) { tmp = ta; ta = tb; tb = tmp; }
+            if (ta > t0) t0 = ta;
+            if (tb < t1) t1 = tb;
+            if (t0 > t1) { ok = false; break; }
+          }
+        }
+        if (ok && t0 > 0 && t0 < bestT) { bestT = t0; best = [+p[0], +p[1], +p[2]]; }
+      }
+      if (best) {
+        var hx = cp.x + d.x * bestT, hy = cp.y + d.y * bestT, hz = cp.z + d.z * bestT;
+        var rel = [hx - (best[0] + 0.5), hy - (best[1] + 0.5), hz - (best[2] + 0.5)];
+        var m = Math.max(Math.abs(rel[0]), Math.abs(rel[1]), Math.abs(rel[2]));
+        var nx = 0, ny = 0, nz = 0;
+        if (m === Math.abs(rel[0])) nx = rel[0] > 0 ? 1 : -1;
+        else if (m === Math.abs(rel[1])) ny = rel[1] > 0 ? 1 : -1;
+        else nz = rel[2] > 0 ? 1 : -1;
+        return { hit: best, add: [best[0] + nx, best[1] + ny, best[2] + nz] };
+      }
+      if (Math.abs(d.y) > 1e-6) {
+        var t = -cp.y / d.y;
+        if (t > 0) {
+          var gx = Math.floor(cp.x + d.x * t), gz = Math.floor(cp.z + d.z * t);
+          if (gx >= 0 && gx < 16 && gz >= 0 && gz < 16) return { hit: null, add: [gx, 0, gz] };
+        }
+      }
+      return null;
+    }
+    function kOf(a) { return a[0] + ',' + a[1] + ',' + a[2]; }
+    function place(a) {
+      if (a[0] < 0 || a[0] > 15 || a[2] < 0 || a[2] > 15 || a[1] < 0 || a[1] > 9) return;
+      var k = kOf(a);
+      if (BD.blocks[k]) return;
+      BD.blocks[k] = 1; rebuildBlocks(); hud();
+    }
+    function removeAt(h) {
+      if (!h) return;
+      var k = kOf(h);
+      if (!BD.blocks[k]) return;
+      delete BD.blocks[k]; rebuildBlocks(); hud();
+    }
+    function builderDraw() {
+      var cp = camPos();
+      S.vp = mMul(mP(cf.fov * Math.PI / 180, S.asp, 0.1, 150), viewFrom(cp.x, cp.y, cp.z, BD.yaw, -BD.pitch));
+      env([cp.x, cp.y, cp.z], 32, 32 + cf.fog * 0.9);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      drawMesh(BD.floor, mI(), rgb(cf.ground, 1), { grid: true });
+      if (BD.mesh) drawMesh(BD.mesh, mI(), rgb(cf.wall, 1.4), {});
+      var tg = pick();
+      BD.hot = tg;
+      if (tg) {
+        var c = tg.hit || tg.add;
+        drawMesh(CUBE, mMul(mT(c[0] + 0.5, c[1] + 0.5, c[2] + 0.5), mS(0.9, 0.9, 0.9)),
+          BD.mode ? [1, 0.3, 0.34] : rgb(cf.accent, 1), { emis: true });
+      }
+    }
+
+    var CUBE = (function () {
+      var pos = [], nor = [], idx = [];
+      boxInto(pos, nor, idx, 0, 0, 0, 1, 1, 1);
+      return makeMesh(gl, pos, nor, idx);
+    })();
+
+    /* ---------- 启动 / 循环 ---------- */
+    function setup() {
+      if (mode === 'maze') { if (!MZ) buildMaze(); resetMaze(); }
+      else if (mode === 'runner') { if (!RN) buildRunner(); resetRunner(); }
+      else { if (!BD) buildBuilder(); resetBuilder(); }
+      S.score = 0;
+    }
+    function tick() {
+      if (!S.playing) return;
+      var now = performance.now();
+      var dt = Math.min(0.06, (now - S.last) / 1000);
+      S.last = now;
+      S.asp = fit(cv, gl);
+      if (mode !== 'builder') {
+        S.left -= dt;
+        if (S.left <= 0) { S.left = 0; hud(); done(); return; }
+      }
+      if (mode === 'maze') { mazeStep(dt); if (!S.playing) return; mazeDraw(); }
+      else if (mode === 'runner') { runnerStep(dt); if (!S.playing) return; runnerDraw(); }
+      else builderDraw();
+      hud();
+    }
+    function start() {
+      stopLoop();
+      S.playing = true; S.over = false;
+      S.left = cf.time;
+      if (mask) mask.classList.remove('is-on');
+      if (elLives) elLives.textContent = '';
+      setup();
+      hud();
+      S.last = performance.now();
+      S.timer = setInterval(tick, 33);
+    }
+
+    /* ---------- 输入 ---------- */
+    function claim() { activeRoot = root; }
+    document.addEventListener('keydown', function (e) {
+      if (activeRoot && activeRoot !== root) return;
+      if (!S.playing) return;
+      var k = String(e.key || '').toLowerCase();
+      S.keys[k] = 1;
+      if (mode === 'runner') {
+        if (k === 'arrowleft' || k === 'a') { if (RN.lane > 0) RN.lane--; }
+        else if (k === 'arrowright' || k === 'd') { if (RN.lane < 2) RN.lane++; }
+        else if (k === 'arrowup' || k === 'w' || k === ' ') runnerJump();
+        else if (k === 'arrowdown' || k === 's') RN.duck = 0.65;
+        e.preventDefault();
+      } else if (mode === 'maze') {
+        if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].indexOf(k) >= 0) e.preventDefault();
+      } else if (mode === 'builder') {
+        if (k === 'q') BD.mode = BD.mode ? 0 : 1;
+      }
+    });
+    document.addEventListener('keyup', function (e) { S.keys[String(e.key || '').toLowerCase()] = 0; });
+
+    cv.addEventListener('pointerdown', function (e) {
+      claim();
+      if (!S.playing) return;
+      var r = cv.getBoundingClientRect();
+      S.drag = { x: (e.clientX - r.left) / Math.max(1, r.width), y: (e.clientY - r.top) / Math.max(1, r.height), moved: 0 };
+      if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (er) { } }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!S.drag || !S.playing) return;
+      var r = cv.getBoundingClientRect();
+      var px = (e.clientX - r.left) / Math.max(1, r.width);
+      var py = (e.clientY - r.top) / Math.max(1, r.height);
+      var dx = px - S.drag.x, dy = py - S.drag.y;
+      S.drag.moved += Math.abs(dx) + Math.abs(dy);
+      if (mode === 'maze') {
+        MZ.yaw -= dx * 3.4;
+        MZ.pitch = Math.max(-1.1, Math.min(1.1, MZ.pitch - dy * 2.6));
+      } else if (mode === 'builder') {
+        BD.yaw -= dx * 2.6;
+        BD.pitch = Math.max(0.12, Math.min(1.35, BD.pitch + dy * 2.0));
+      } else if (Math.abs(dx) > 0.06) {
+        if (dx > 0 && RN.lane < 2) RN.lane++;
+        else if (dx < 0 && RN.lane > 0) RN.lane--;
+      }
+      S.drag.x = px; S.drag.y = py;
+      if (S.drag.moved > 0.02) e.preventDefault();
+    });
+    cv.addEventListener('pointerup', function () {
+      var moved = S.drag ? S.drag.moved : 99;
+      S.drag = null;
+      if (!S.playing) return;
+      if (mode === 'builder') {
+        if (moved > 0.035) return;
+        var tg = BD.hot || pick();
+        if (!tg) return;
+        if (BD.mode) removeAt(tg.hit); else place(tg.add);
+      } else if (mode === 'runner') {
+        if (moved <= 0.035) runnerJump();
+      }
+    });
+    cv.addEventListener('wheel', function (e) {
+      if (!S.playing || mode !== 'builder') return;
+      BD.dist = Math.max(5, Math.min(26, BD.dist + (e.deltaY > 0 ? 1.4 : -1.4)));
+      e.preventDefault();
+    }, { passive: false });
+
+    var pad = root.querySelector('.wr-g3-pad');
+    if (pad) {
+      pad.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button') : null;
+        if (!b) return;
+        claim();
+        if (!S.playing) return;
+        var a = b.getAttribute('data-g3a');
+        if (a === 'left') { if (RN) { if (RN.lane > 0) RN.lane--; } else S.keys['a'] = 1; }
+        else if (a === 'right') { if (RN) { if (RN.lane < 2) RN.lane++; } else S.keys['d'] = 1; }
+        else if (a === 'up') { if (RN) runnerJump(); else S.keys['w'] = 1; }
+        else if (a === 'down') { if (RN) RN.duck = 0.65; else S.keys['s'] = 1; }
+        else if (a === 'del') {
+          BD.mode = BD.mode ? 0 : 1;
+          b.classList.toggle('is-on', !!BD.mode);
+          b.textContent = BD.mode ? '拆除中' : '拆除';
+        } else if (a === 'put') {
+          var tg = BD.hot || pick();
+          if (tg) place(tg.add);
+        }
+        if (mode === 'maze') {
+          setTimeout(function () {
+            S.keys['w'] = 0; S.keys['a'] = 0; S.keys['s'] = 0; S.keys['d'] = 0;
+          }, 180);
+        }
+      });
+    }
+
+    if (btn) btn.addEventListener('click', function () { claim(); start(); });
+    root.addEventListener('pointerdown', function () { claim(); });
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); done(); });
+
+    /* 遮罩背后先画一帧，避免纯黑 */
+    S.asp = fit(cv, gl);
+    if (mode === 'maze') { buildMaze(); resetMaze(); mazeDraw(); }
+    else if (mode === 'runner') { buildRunner(); resetRunner(); runnerDraw(); }
+    else { buildBuilder(); resetBuilder(); builderDraw(); }
+    hud();
+  }
+
+  roots.forEach(function (r) { boot(r); });
+}
+
   function gameScript() {
     return '(' + wrGameRun.toString() + ')();';
+  }
+  function game3Script() {
+    return '(' + wrGame3dRun.toString() + ')();';
   }
   function exportHTML() {
     var p = state.page;
@@ -18118,6 +19457,7 @@
       (filmFlags().any ? '<script>\n' + filmScript() + '\n</script>\n' : '') +
       (interactiveFlags().any ? '<script>\n' + interactiveScript(interactiveFlags()) + '\n</script>\n' : '') +
       (gameFlags().any ? '<script>\n' + gameScript() + '\n</script>\n' : '') +
+      (gameFlags().any3 ? '<script>\n' + game3Script() + '\n</script>\n' : '') +
       (trigFlags().any ? '<script>\n' + triggerScript() + '\n</script>\n' : '') +
       (dataFlags().any ? '<script>\n' + dataScript() + '\n</script>\n' : '') +
       (authFlags().any ? '<script>\n' + authScript() + '\n</script>\n' : '') +
