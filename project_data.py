@@ -20,6 +20,9 @@ import os
 import re
 import secrets
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import zipfile
 
 from flask import Response, request, send_file
@@ -549,6 +552,140 @@ def _delete_row(tbl, key):
         res = conn.execute(sa_text("DELETE FROM " + _q(tbl) + " WHERE " + where),
                            {"k_" + k: v for k, v in key.items()})
         return int(res.rowcount or 0)
+
+
+# ---------------------------------------------------------------- AI 助手
+# 每个项目一份 AI 配置，key 只存在服务器侧，导出页永远拿不到明文。
+AI_CONF = "_wr_pd_ai"
+_AI_READY = False
+_AI_HITS = {}          # ip -> [日期序号, 已用次数]
+AI_DAILY_MAX = 2000    # 单个 IP 的兜底上限，项目里还能再压
+
+# 平台转发（编辑器用，key 由浏览器自带）只允许这些域名，防 SSRF。
+AI_HOSTS = (
+    "api.deepseek.com", "api.openai.com", "api.anthropic.com",
+    "dashscope.aliyuncs.com", "open.bigmodel.cn", "api.moonshot.cn",
+    "ark.cn-beijing.volces.com", "qianfan.baidubce.com", "api.minimax.chat",
+    "api.lingyiwanwu.com", "api.stepfun.com", "api.siliconflow.cn",
+    "api.groq.com", "api.mistral.ai", "generativelanguage.googleapis.com",
+    "api.together.xyz", "api.fireworks.ai", "openrouter.ai",
+)
+
+
+def _ai_ensure():
+    global _AI_READY
+    if _AI_READY:
+        return
+    try:
+        with _db.engine.begin() as conn:
+            conn.execute(sa_text(
+                "CREATE TABLE IF NOT EXISTS " + _q(AI_CONF) + " ("
+                "pid VARCHAR(64) NOT NULL PRIMARY KEY, "
+                "base VARCHAR(255), model VARCHAR(80), akey VARCHAR(255), "
+                "system TEXT, welcome TEXT, temp REAL DEFAULT 0.7, maxtok INTEGER DEFAULT 800, "
+                "daily INTEGER DEFAULT 300, enabled INTEGER DEFAULT 1, updated_at BIGINT)"))
+        _AI_READY = True
+    except Exception:
+        pass
+
+
+def _ai_get(pid):
+    _ai_ensure()
+    try:
+        with _db.engine.connect() as conn:
+            r = conn.execute(sa_text(
+                "SELECT pid, base, model, akey, system, welcome, temp, maxtok, daily, enabled "
+                "FROM " + _q(AI_CONF) + " WHERE pid = :p"), {"p": pid}).fetchone()
+    except Exception:
+        return None
+    if not r:
+        return None
+    return {"pid": r[0], "base": r[1] or "", "model": r[2] or "", "key": r[3] or "",
+            "system": r[4] or "", "welcome": r[5] or "", "temp": r[6] if r[6] is not None else 0.7,
+            "maxtok": r[7] or 800, "daily": r[8] or 300, "enabled": 1 if r[9] else 0}
+
+
+def _ai_save(pid, d):
+    _ai_ensure()
+    with _db.engine.begin() as conn:
+        conn.execute(sa_text("DELETE FROM " + _q(AI_CONF) + " WHERE pid = :p"), {"p": pid})
+        conn.execute(sa_text(
+            "INSERT INTO " + _q(AI_CONF) + " (pid, base, model, akey, system, welcome, temp, maxtok, daily, enabled, updated_at) "
+            "VALUES (:p, :b, :m, :k, :sy, :w, :t, :mt, :dl, :en, :u)"),
+            {"p": pid, "b": d["base"], "m": d["model"], "k": d["key"], "sy": d["system"],
+             "w": d["welcome"], "t": d["temp"], "mt": d["maxtok"], "dl": d["daily"],
+             "en": d["enabled"], "u": _now_ms()})
+
+
+def _ai_base_ok(url, strict=False):
+    """校验上游地址。strict=True 走域名白名单（平台转发），否则只挡内网。"""
+    try:
+        u = urllib.parse.urlsplit(str(url or "").strip())
+    except Exception:
+        return False, "地址格式不对"
+    if u.scheme not in ("http", "https") or not u.hostname:
+        return False, "地址要以 http:// 或 https:// 开头"
+    host = u.hostname.lower()
+    if strict:
+        if host in ("127.0.0.1", "localhost", "::1") and os.environ.get("WR_AI_ALLOW_LOCAL") == "1":
+            return True, ""
+        if not any(host == h or host.endswith("." + h) for h in AI_HOSTS):
+            return False, "这个域名不在允许列表里，请用 deepseek / 通义 / 智谱 / Kimi / 豆包 等官方地址"
+        return True, ""
+    # 项目级：站长自己填，但仍禁止指向内网和云元数据
+    if host in ("127.0.0.1", "localhost", "::1", "0.0.0.0", "metadata.google.internal"):
+        if os.environ.get("WR_AI_ALLOW_LOCAL") == "1":
+            return True, ""
+        return False, "不能指向本机地址"
+    import ipaddress
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            return False, "不能指向内网地址"
+    except ValueError:
+        pass
+    return True, ""
+
+
+def _ip():
+    raw = request.headers.get("X-Forwarded-For") or request.remote_addr or ""
+    return raw.split(",")[0].strip()[:60] or "?"
+
+
+def _ai_meter(ip, limit):
+    """按天计数，进程内。多实例下不精确，但足够挡住滥用。"""
+    day = int(time.time() // 86400)
+    rec = _AI_HITS.get(ip)
+    if not rec or rec[0] != day:
+        rec = [day, 0]
+        _AI_HITS[ip] = rec
+    if len(_AI_HITS) > 5000:
+        _AI_HITS.clear()
+    cap = max(1, min(int(limit or 300), AI_DAILY_MAX))
+    if rec[1] >= cap:
+        return False, cap
+    rec[1] += 1
+    return True, cap
+
+
+def _ai_stream(base, key, payload, timeout=55):
+    """向上游发请求，返回原始响应对象（可以按行迭代，逐块转发）。"""
+    url = base.rstrip("/")
+    if not url.endswith("/chat/completions"):
+        url += "/chat/completions"
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method="POST")
+    req.add_header("Content-Type", "application/json")
+    req.add_header("Accept", "text/event-stream")
+    if key:
+        req.add_header("Authorization", "Bearer " + key)
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def _ai_payload(base, key, messages, temp=0.7, maxtok=800, model=""):
+    return {"model": model or "deepseek-chat", "messages": messages,
+            "temperature": max(0, min(2, float(temp or 0.7))),
+            "max_tokens": max(64, min(4096, int(maxtok or 800))), "stream": True}
 
 
 # ---------------------------------------------------------------- 路由
@@ -1250,11 +1387,168 @@ def init(app, db, Project, ok, fail, body, now_ms, q, short_err, rate_ok, db_tok
             return _fail("写入失败：" + _short_err(err), 500)
         return _ok(inserted=1)
 
+    # ---------------- AI 助手：配置 ----------------
+    @app.route("/p/<pid>/api/ai", methods=["GET", "POST"])
+    def pai_conf(pid):
+        proj = _guard(pid)
+        if not isinstance(proj, _Project):
+            return proj
+        if request.method == "POST" and request.headers.get("X-DB-Token") != _db_token():
+            return _fail("页面已过期，请刷新后重试", 419)
+        if request.method == "GET":
+            c = _ai_get(pid) or {}
+            k = str(c.get("key") or "")
+            return _ok(base=c.get("base") or "", model=c.get("model") or "",
+                       hasKey=bool(k), keyTail=("…" + k[-4:] if len(k) >= 8 else ""),
+                       system=c.get("system") or "", welcome=c.get("welcome") or "",
+                       temp=c.get("temp") if c.get("temp") is not None else 0.7,
+                       maxtok=c.get("maxtok") or 800, daily=c.get("daily") or 300,
+                       enabled=1 if (c.get("enabled") if c else 0) else 0)
+        d = _body()
+        base = str(d.get("base") or "").strip()[:255]
+        key = str(d.get("akey") or d.get("key") or "").strip()[:255]
+        old = _ai_get(pid) or {}
+        if not key.startswith("…"):
+            pass
+        elif old.get("key"):
+            key = old["key"]          # 前端回传脱敏值时保留原 key
+        if base:
+            good, why = _ai_base_ok(base)
+            if not good:
+                return _fail(why, 400)
+        if base and not key:
+            return _fail("请填写模型接口的 API Key", 400)
+        _ai_save(pid, {
+            "base": base, "model": str(d.get("model") or "").strip()[:80], "key": key,
+            "system": str(d.get("system") or "")[:4000],
+            "welcome": str(d.get("welcome") or "")[:600],
+            "temp": max(0.0, min(2.0, float(d.get("temp") or 0.7))),
+            "maxtok": max(64, min(4096, int(d.get("maxtok") or 800))),
+            "daily": max(1, min(2000, int(d.get("daily") or 300))),
+            "enabled": 1 if str(d.get("enabled") or "1") != "0" else 0,
+        })
+        return _ok(saved=1)
+
+    # ---------------- AI 助手：对话（访客用） ----------------
+    @app.route("/p/<pid>/api/ai/chat", methods=["POST"])
+    def pai_chat(pid):
+        proj = _project(pid)
+        if proj is None:
+            return _fail("项目不存在", 404)
+        c = _ai_get(pid)
+        if not c or not c.get("enabled") or not c.get("key") or not c.get("base"):
+            return _fail("这个站点还没配置 AI 助手", 503)
+        d = _body()
+        msgs = d.get("messages")
+        if not isinstance(msgs, list) or not msgs:
+            q = str(d.get("q") or "").strip()
+            if not q:
+                return _fail("请先输入内容", 400)
+            msgs = [{"role": "user", "content": q[:4000]}]
+        clean_msgs = []
+        for m in msgs[-16:]:
+            if not isinstance(m, dict):
+                continue
+            role = str(m.get("role") or "user")
+            if role not in ("user", "assistant"):
+                continue
+            txt = str(m.get("content") or "")[:4000]
+            if txt:
+                clean_msgs.append({"role": role, "content": txt})
+        if not clean_msgs:
+            return _fail("没有可发送的内容", 400)
+        sys_prompt = c.get("system") or "你是一个简洁、友好的网站助手，用中文回答，控制在 200 字以内。"
+        payload = _ai_payload(c["base"], c["key"],
+                              [{"role": "system", "content": sys_prompt}] + clean_msgs,
+                              c.get("temp"), c.get("maxtok"), c.get("model"))
+        allow, cap = _ai_meter(_ip(), c.get("daily"))
+        if not allow:
+            return _fail("今天的对话额度用完了（每个访客 %d 次），明天再来" % cap, 429)
+        try:
+            up = _ai_stream(c["base"], c["key"], payload)
+        except urllib.error.HTTPError as err:
+            detail = ""
+            try:
+                detail = json.loads(err.read().decode("utf-8", "replace")).get("error", {}).get("message", "")
+            except Exception:
+                detail = ""
+            if err.code in (401, 403):
+                return _fail("模型接口鉴权失败，请站点管理员检查 API Key", 502)
+            if err.code == 429:
+                return _fail("模型接口限流了，稍后再试", 503)
+            return _fail("模型接口返回 %d %s" % (err.code, detail[:120]), 502)
+        except Exception as err:
+            return _fail("连不上模型接口：" + _short_err(err), 502)
+
+        def gen():
+            try:
+                for raw in up:
+                    yield raw
+            except Exception:
+                yield b'data: {"error":"stream broken"}\n\n'
+            finally:
+                try:
+                    up.close()
+                except Exception:
+                    pass
+
+        from flask import stream_with_context
+        return Response(stream_with_context(gen()), content_type="text/event-stream",
+                        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    # ---------------- AI 助手：平台转发（编辑器用，key 在浏览器） ----------------
+    @app.route("/api/ai/relay", methods=["POST"])
+    def pai_relay():
+        d = _body()
+        base = str(d.get("base") or "https://api.deepseek.com/v1").strip()[:255]
+        key = str(d.get("key") or "").strip()[:255]
+        good, why = _ai_base_ok(base, strict=True)
+        if not good:
+            return _fail(why, 400)
+        if not key and not base.startswith("http://127.0.0.1") and "localhost" not in base:
+            return _fail("请先填写 API Key", 400)
+        msgs = d.get("messages")
+        if not isinstance(msgs, list) or not msgs:
+            return _fail("没有可发送的内容", 400)
+        allow, cap = _ai_meter(_ip(), 400)
+        if not allow:
+            return _fail("请求太频繁了，歇一会儿再试", 429)
+        payload = _ai_payload(base, key, [m for m in msgs[-20:] if isinstance(m, dict)],
+                              d.get("temp"), d.get("maxtok"), str(d.get("model") or ""))
+        try:
+            up = _ai_stream(base, key, payload, timeout=50)
+        except urllib.error.HTTPError as err:
+            detail = ""
+            try:
+                detail = json.loads(err.read().decode("utf-8", "replace")).get("error", {}).get("message", "")
+            except Exception:
+                detail = ""
+            return _fail("模型接口返回 %d %s" % (err.code, detail[:160]), 502)
+        except Exception as err:
+            return _fail("连不上模型接口：" + _short_err(err), 502)
+
+        def gen():
+            try:
+                for raw in up:
+                    yield raw
+            except Exception:
+                yield b'data: {"error":"stream broken"}\n\n'
+            finally:
+                try:
+                    up.close()
+                except Exception:
+                    pass
+
+        from flask import stream_with_context
+        return Response(stream_with_context(gen()), content_type="text/event-stream",
+                        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
     # 启动时就把记录表建好：init() 在模块导入时执行，这里要自己开 app context，
     # 否则 db.engine 会抛「Working outside of application context」，建表被静默跳过。
     try:
         with app.app_context():
             _ensure()
+            _ai_ensure()
     except Exception:
         pass
 

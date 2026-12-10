@@ -7,14 +7,80 @@
   <meta name="description" content="零依赖的可视化网页制作工具：拖拽素材、实时编辑、一键导出独立 HTML。">
   <link rel="icon" id="wrFavicon" href="favicon-32.png?v=20261125g">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261125g">
-  <link rel="stylesheet" href="style.css?v=20261203a">
-  <link rel="stylesheet" href="portal.css?v=20261203a">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <link rel="stylesheet" href="portal.css?v=20261210a">
   <style>
     /* 顶栏里的门户入口微调，兼容编辑器原有 topbar */
     .topbar .pt-editor-bar{margin-left:2px}
     .topbar .pt-user-chip{height:30px;cursor:pointer}
     .topbar .pt-dropdown{top:calc(100% + 8px)}
     .topbar .pt-btn-sm{padding:7px 12px}
+    /* ===== AI 建站（20261210a） ===== */
+    .tb-btn.ai-entry{color:#c7b3ff;border-color:rgba(150,120,255,.34);background:rgba(122,92,240,.12)}
+    .tb-btn.ai-entry:hover{background:rgba(122,92,240,.22);color:#e6dcff}
+    .modal.ai .ai-body{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:26px 20px 44px}
+    .ai-card{width:min(760px,100%);display:flex;flex-direction:column;gap:12px}
+    .ai-prompt{width:100%;min-height:96px;resize:vertical;border-radius:12px;padding:13px 15px;
+      border:1px solid var(--ui-line);background:rgba(255,255,255,.03);color:var(--ui-text);
+      font:inherit;font-size:14px;line-height:1.7;outline:none}
+    .ai-prompt:focus{border-color:rgba(150,120,255,.55);background:rgba(255,255,255,.05)}
+    .ai-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .ai-chip{border:1px solid var(--ui-line);background:rgba(255,255,255,.03);color:var(--ui-muted);
+      border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;transition:all .16s;max-width:100%;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ai-chip:hover{color:var(--ui-text);border-color:rgba(150,120,255,.45);background:rgba(122,92,240,.12)}
+    .ai-opts{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:2px}
+    .ai-opt{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ui-muted)}
+    .ai-opt b{min-width:16px;color:var(--ui-text);font-variant-numeric:tabular-nums}
+    .ai-opt input[type=range]{width:110px;accent-color:#7a5cf0}
+    .ai-opt select{height:30px;border-radius:8px;border:1px solid var(--ui-line);background:rgba(255,255,255,.04);
+      color:var(--ui-text);font-size:12px;padding:0 8px}
+    .ai-mini{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--ui-line);
+      background:rgba(255,255,255,.03);color:var(--ui-muted);font-size:12px;cursor:pointer}
+    .ai-mini:hover{color:var(--ui-text)}
+    .ai-go{margin-left:auto;height:38px;padding:0 24px;border:0;border-radius:10px;cursor:pointer;
+      font-size:13.5px;font-weight:700;color:#0a1320;background:linear-gradient(135deg,#8f6bff,#5ce1e6);
+      box-shadow:0 10px 26px rgba(120,92,240,.32)}
+    .ai-go:hover{filter:brightness(1.06)}
+    .ai-go:disabled{opacity:.6;cursor:default;filter:none}
+    .ai-cfg{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;
+      border:1px solid var(--ui-line);background:rgba(255,255,255,.02)}
+    .ai-cfg[hidden]{display:none}
+    .ai-cfg label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ui-faint)}
+    .ai-cfg input{height:34px;border-radius:8px;border:1px solid var(--ui-line);background:rgba(0,0,0,.24);
+      color:var(--ui-text);padding:0 10px;font:12.5px/1 var(--mono)}
+    .ai-cfg-foot{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--ui-faint)}
+    .ai-cfg-foot span{flex:1;line-height:1.6}
+    .ai-cfg-foot button{height:30px;padding:0 14px;border-radius:8px;border:0;cursor:pointer;
+      background:rgba(122,92,240,.9);color:#fff;font-size:12px;font-weight:600}
+    .ai-out{border-radius:12px;border:1px solid var(--ui-line);background:rgba(0,0,0,.26);
+      padding:14px 16px;font:12px/1.85 var(--mono);color:var(--ui-muted);
+      max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+    .ai-out[hidden]{display:none}
+    .ai-out.is-done{background:transparent;border-color:rgba(120,200,255,.22);font:inherit;color:inherit}
+    .ai-out.is-err{border-color:rgba(255,110,130,.4);background:rgba(255,80,110,.08);color:#ff9aa8;font:inherit}
+    .ai-sum-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .ai-sum-top b{font-size:15px}
+    .ai-swatch{display:inline-flex;gap:4px;margin-left:auto}
+    .ai-swatch i{width:16px;height:16px;border-radius:5px;border:1px solid rgba(255,255,255,.18)}
+    .ai-sum-meta{font-size:11.5px;color:var(--ui-faint);margin-bottom:8px}
+    .ai-sum-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+    .ai-sum-list span{font-size:11.5px;padding:3px 9px;border-radius:6px;
+      background:rgba(255,255,255,.05);color:var(--ui-muted)}
+    .ai-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .ai-acts .ai-go{margin-left:0;height:34px;padding:0 18px;font-size:12.5px}
+    .ai-alt{height:34px;padding:0 16px;border-radius:9px;border:1px solid var(--ui-line);
+      background:rgba(255,255,255,.03);color:var(--ui-text);font-size:12.5px;cursor:pointer}
+    .ai-alt:hover{background:rgba(255,255,255,.07)}
+    .ai-link{margin-left:auto;height:34px;padding:0 10px;border:0;background:transparent;
+      color:var(--ui-faint);font-size:12px;cursor:pointer;text-decoration:underline}
+    .ai-hint{margin:0;font-size:11.5px;color:var(--ui-faint);line-height:1.7}
+    @media (max-width:720px){
+      .modal.ai .ai-body{padding:16px 12px 32px}
+      .ai-go{margin-left:0;width:100%}
+      .ai-opts{gap:10px}
+    }
+
   </style>
 </head>
 <body data-pt-page="editor">
@@ -54,6 +120,7 @@
     <button class="tb-btn" id="auditBtn" title="发布前体检：SEO、图片、对比度、表单">🩺 体检</button>
     <button class="tb-btn" id="snapBtn" title="历史版本：随时回到之前的样子">🕘 版本</button>
     <button class="tb-btn" id="motionBtn" title="动效库：进入 / 悬停 / 常驻 / 页面效果">✦ 动效</button>
+    <button class="tb-btn ai-entry" id="aiBtn" title="AI 建站：说一句话，自动生成整站结构和文案">✨ AI 建站</button>
     <button class="tb-btn" id="previewBtn">◉ 预览</button>
     <button class="tb-btn" id="saveBtn" title="保存到浏览器本地草稿">◇ 本地保存</button>
     <button class="tb-btn" id="ptSaveProject" title="登录后保存到我的项目，可随时继续编辑">💾 存到项目</button>
@@ -215,7 +282,49 @@
   <div class="mo-body" id="motionBody"></div>
 </div>
 
+<!-- ============ AI 建站 ============ -->
+<div class="modal ai" id="aiModal" hidden>
+  <div class="modal-head">
+    <div class="modal-title">✨ AI 建站<span class="modal-sub">说清你要什么网站，结构、文案、配色一起给你</span></div>
+    <button class="modal-close" id="closeAi" aria-label="关闭 AI 建站">✕</button>
+  </div>
+  <div class="ai-body">
+    <div class="ai-card">
+      <textarea id="aiPrompt" class="ai-prompt" spellcheck="false"
+        placeholder="例如：给一家做手冲咖啡的小店做官网，风格温暖克制，要有菜单、门店照片、营业时间，最后引导加微信预约"></textarea>
+      <div class="ai-chips" id="aiPresets"></div>
+      <div class="ai-opts">
+        <label class="ai-opt">板块数 <input type="range" id="aiCount" min="3" max="10" value="6"><b id="aiCountV">6</b></label>
+        <label class="ai-opt">风格
+          <select id="aiTone">
+            <option>简约克制</option>
+            <option>温暖亲和</option>
+            <option>专业稳重</option>
+            <option>活泼年轻</option>
+            <option>高级冷淡</option>
+            <option>科技未来</option>
+          </select>
+        </label>
+        <button type="button" class="ai-mini" id="aiCfgBtn">⚙ 模型</button>
+        <button type="button" class="ai-go" id="aiRun">生成网站</button>
+      </div>
+      <div class="ai-cfg" id="aiCfg" hidden>
+        <label>接口地址<input id="aiBase" placeholder="https://api.deepseek.com/v1" autocomplete="off"></label>
+        <label>API Key<input id="aiKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+        <label>模型名<input id="aiModel" placeholder="deepseek-chat" autocomplete="off"></label>
+        <div class="ai-cfg-foot">
+          <span>只保存在这台浏览器，不会上传服务器。DeepSeek / 通义 / 智谱 / Kimi / 豆包的 OpenAI 兼容地址都行。</span>
+          <button type="button" id="aiCfgSave">保存</button>
+        </div>
+      </div>
+      <div class="ai-out" id="aiOut" hidden></div>
+      <p class="ai-hint">生成后每个模块都能继续改。不满意就「重新生成」，或者直接在画布上手动调。</p>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 帮助弹层 ============ -->
+
 <div class="modal small" id="importModal" hidden>
   <div class="modal-head">
     <div class="modal-title">↥ 导入 HTML<span class="modal-sub">把现有页面拆成可编辑模块</span></div>
@@ -586,7 +695,7 @@
 
 <script src="media.js"></script>
 <script src="templates.js"></script>
-<script src="app.js?v=20261209b"></script>
+<script src="app.js?v=20261210a"></script>
 <script src="portal.js?v=20261123"></script>
 <script src="dbstudio.js?v=20261203a"></script>
 <script>
