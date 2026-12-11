@@ -1995,6 +1995,27 @@ import template_hub as _tpl_hub
 _tpl_hub.init(app, db)
 
 
+# ---------------------------------------------------------------- PWA（可安装的 App）
+# manifest 与 Service Worker 必须给对 MIME，且要排在下面的静态兜底之前，
+# 否则 .webmanifest 会被扩展名白名单挡掉、sw.js 会拿到默认缓存头。
+@app.route("/manifest.webmanifest")
+def pwa_manifest():
+    resp = send_from_directory(BASE_DIR, "manifest.webmanifest")
+    resp.mimetype = "application/manifest+json"
+    resp.headers["Cache-Control"] = "public, max-age=600"
+    return resp
+
+
+@app.route("/sw.js")
+def pwa_sw():
+    resp = send_from_directory(BASE_DIR, "sw.js")
+    resp.mimetype = "application/javascript"
+    # Service Worker 本身必须每次回源校验，否则用户会长期卡在旧缓存里
+    resp.headers["Cache-Control"] = "no-cache, no-store, max-age=0"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    return resp
+
+
 # ---------------------------------------------------------------- 静态资源
 @app.route("/<path:filename>")
 def static_file(filename):

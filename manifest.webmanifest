@@ -1,0 +1,45 @@
+{
+  "name": "建站工坊 · WebForge Studio",
+  "short_name": "建站工坊",
+  "description": "拖拽即所得的网页制作工具：168 个组件、模板库、项目级数据库，几分钟做出自己的网站并一键导出独立 HTML。",
+  "id": "/?source=pwa",
+  "start_url": "./editor.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#2563eb",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "categories": ["productivity", "developer", "design"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "打开编辑器",
+      "short_name": "编辑器",
+      "description": "直接进入画布，开始拖拽建站",
+      "url": "./editor.html?source=shortcut",
+      "icons": [{ "src": "favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "我的项目",
+      "short_name": "项目",
+      "url": "./index.html#projects",
+      "icons": [{ "src": "favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "模板库",
+      "short_name": "模板",
+      "url": "./index.html#templates",
+      "icons": [{ "src": "favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -2641,6 +2641,7 @@
         palette: ['#2563eb', '#0f172a', '#f1f5fd', '#0ea5e9', '#22c55e'],
         // SEO / 分享卡片：留空就用页面名和描述兜底
         seoTitle: '', seoDesc: '', seoImage: '', seoKeywords: '', seoUrl: '', seoRobots: 'index',
+        appOn: '1', appName: '',
         // 标签页图标：auto=按站点名生成，custom=自有图片，none=不显示
         favicon: '', faviconMode: 'auto', faviconFit: 'contain', faviconBg: '',
         fxLevel: '2', cursorGlow: '0', cursorStyle: 'none', magnet: '1',
@@ -2675,6 +2676,8 @@
       }
       if (s.page.seoRobots === 'noindex') page.seoRobots = 'noindex';
       else if (s.page.seoRobots === 'index') page.seoRobots = 'index';
+      if (s.page.appOn === '0' || s.page.appOn === '1') page.appOn = s.page.appOn;
+      if (typeof s.page.appName === 'string') page.appName = s.page.appName.slice(0, 40);
       ['fontHead', 'fontBody'].forEach(function (k) {
         var fv = String(s.page[k] || '').slice(0, 40);
         if (FONT_STACKS[fv] !== undefined || /^u:[\w-]{1,32}$/.test(fv)) page[k] = fv;
@@ -11963,7 +11966,12 @@
       fieldHTML({ k: '__seoKeywords', label: '关键词', type: 'text', hint: '英文逗号分隔，写 3–6 个就够' }, p.seoKeywords || '') +
       fieldHTML({ k: '__seoUrl', label: '正式网址', type: 'text', hint: '填了会写 canonical，避免多个域名被当成重复内容', ph: 'https://example.com' }, p.seoUrl || '') +
       fieldHTML({ k: '__seoRobots', label: '搜索引擎收录', type: 'seg', opts: [['index', '允许收录'], ['noindex', '禁止收录']], hint: '作品集 / 内测页可以禁止收录' }, p.seoRobots || 'index') +
-      '<p class="prop-hint">导出时会写成 <code>meta description</code>、<code>og:*</code>、<code>twitter:card</code> 和 <code>canonical</code>。分享图要能公网访问，本地上传的图片只在文件里，转发出去别人看不到。</p></div>';
+      '<p class="prop-hint">导出时会写成 <code>meta description</code>、<code>og:*</code>、<code>twitter:card</code> 和 <code>canonical</code>。分享图要能公网访问，本地上传的图片只在文件里，转发出去别人看不到。</p></div>' +
+      '<div class="prop-group"><h3>装成 App · 加到手机主屏</h3>' +
+      fieldHTML({ k: '__appOn', label: '允许加到主屏', type: 'seg', opts: [['1', '允许'], ['0', '关闭']],
+        hint: '开启后导出的页面在 iPhone Safari 里「分享 → 添加到主屏幕」，打开就是全屏、没有地址栏，图标用下面的名字和标签页图标' }, p.appOn === '0' ? '0' : '1') +
+      fieldHTML({ k: '__appName', label: '主屏上的名字', type: 'text', hint: '建议 4–8 个字，太长会被截成省略号', ph: esc(state.name || '我的网站') }, p.appName || '') +
+      '<p class="prop-hint">只能「加到主屏 + 全屏运行」。要做到可离线、带安装按钮的真 PWA，单文件 HTML 做不到 —— 那需要一个能放 Service Worker 的服务器，把站点部署上去就行。</p></div>';
   }
   /* 主题样式：每个模块都能决定自己在浅色 / 深色主题下长什么样。
      放在模块面板靠前的位置（内容之后），比塞进底部「通用设置」更容易找到。 */
@@ -13785,6 +13793,7 @@
         __fontHead: 'fontHead', __fontBody: 'fontBody', __headWeight: 'headWeight', __fontTrack: 'fontTrack',
         __seoTitle: 'seoTitle', __seoDesc: 'seoDesc', __seoImage: 'seoImage',
         __seoKeywords: 'seoKeywords', __seoUrl: 'seoUrl', __seoRobots: 'seoRobots',
+        __appOn: 'appOn', __appName: 'appName',
         __favicon: 'favicon', __faviconMode: 'faviconMode', __faviconFit: 'faviconFit', __faviconBg: 'faviconBg',
         __fxLevel: 'fxLevel', __cursorGlow: 'cursorGlow', __cursorStyle: 'cursorStyle',
         __magnet: 'magnet', __scrollBar: 'scrollBar', __backTop: 'backTop', __reduceMotion: 'reduceMotion',
@@ -22118,6 +22127,25 @@ function wrPlatRun() {
   function kitScript() {
     return '(' + wrGameKitRun.toString() + ')();';
   }
+  /* ---------- 20261211d 装成 App ----------
+     单文件导出没法带 Service Worker，所以这里只做「加到主屏 + 全屏运行」：
+     iOS 认 apple-mobile-web-app-*，Android / 桌面认 theme-color 与 icon。
+     图标沿用页面已有的标签页图标（自动生成的那个字母图标也行）。 */
+  function pwaHeadHTML() {
+    var p = state.page || {};
+    if (String(p.appOn || '1') === '0') return '';
+    var title = String(p.appName || state.name || '我的网站').slice(0, 40);
+    var bg = safeColor(p.bg) || '#ffffff';
+    // 图标交给上面的 favTags 统一输出（它已经写了 apple-touch-icon），这里不要再加一遍
+    return '<meta name="theme-color" content="' + esc(bg) + '">' +
+      '<meta name="apple-mobile-web-app-capable" content="yes">' +
+      '<meta name="mobile-web-app-capable" content="yes">' +
+      '<meta name="apple-mobile-web-app-status-bar-style" content="default">' +
+      '<meta name="apple-mobile-web-app-title" content="' + esc(title) + '">' +
+      '<meta name="application-name" content="' + esc(title) + '">' +
+      '<meta name="format-detection" content="telephone=no">';
+  }
+
   function exportHTML() {
     var p = state.page;
     var font = p.fontBody && p.fontBody !== 'inherit' ? fontStack(p.fontBody)
@@ -22208,6 +22236,7 @@ function wrPlatRun() {
       mobileCSS() + '\n' +
       '</style>\n' +
       (headJs.length ? '<script>' + headJs.join('') + '</script>\n' : '') +
+      pwaHeadHTML() +
       '</head>\n<body>\n' + introHTML(fx.intro) + '<main class="wr-page wr-fonts' + hudClasses() + '" id="top" style="font-family:' + font + '">\n' + body + '\n</main>\n' + modelTag + hintHTML(fx.intro) +
       (fx.any ? '<script>\n' + fxScript(fx) + '\n</script>\n' : '') +
       (socialFlags() ? '<script>\n' + socialScript() + '\n</script>\n' : '') +

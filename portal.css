@@ -61,6 +61,14 @@ img.pt-logo-mark{background:none;border-radius:8px;display:block;flex:0 0 34px;o
 .pt-btn-ghost{background:#fff;color:#334155;border-color:var(--pt-line)}
 .pt-btn-ghost:hover{border-color:#c7d5ea;background:#fafcff}
 .pt-btn-sm{padding:8px 14px;font-size:13px;border-radius:8px}
+/* 20261211d 装成 App：导航与首屏各一个入口 */
+.pt-pwa-btn{white-space:nowrap}
+.pt-pwa-btn .pt-pwa-ico{display:inline-block;transition:transform .2s}
+.pt-pwa-btn:hover .pt-pwa-ico{transform:translateY(2px)}
+.pt-pwa-btn.is-pwa-off{opacity:.55}
+@media (max-width:860px){
+  .pt-nav .pt-pwa-btn{display:none}
+}
 .pt-btn-lg{padding:14px 28px;font-size:15.5px;border-radius:12px}
 .pt-btn-block{width:100%}
 

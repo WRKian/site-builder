@@ -16,6 +16,9 @@
     .topbar .pt-dropdown{top:calc(100% + 8px)}
     .topbar .pt-btn-sm{padding:7px 12px}
     /* ===== AI 建站（20261210a） ===== */
+    .tb-btn.pwa-entry{color:#9fe6f4;border-color:rgba(92,225,230,.32);background:rgba(92,225,230,.1)}
+    .tb-btn.pwa-entry:hover{background:rgba(92,225,230,.2);color:#d6f8ff}
+    .tb-btn.pwa-entry.is-pwa-off{opacity:.6}
     .tb-btn.ai-entry{color:#c7b3ff;border-color:rgba(150,120,255,.34);background:rgba(122,92,240,.12)}
     .tb-btn.ai-entry:hover{background:rgba(122,92,240,.22);color:#e6dcff}
     .modal.ai .ai-body{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:26px 20px 44px}
@@ -115,6 +118,14 @@
     .tile-tools button:hover{background:rgba(58,210,245,.12);color:#bfefff}
 
   </style>
+  <!-- 可安装 App（PWA）：装到桌面 / 主屏后是独立窗口，可离线打开 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="application-name" content="建站工坊">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="建站工坊">
 </head>
 <body data-pt-page="editor">
 <div class="app">
@@ -147,6 +158,7 @@
     </div>
     <span class="device-label" id="deviceLabel">桌面 · 960px</span>
     <button class="tb-btn icon-only" id="darkPreviewBtn" title="深色预览：只看画布，不影响导出" aria-label="深色预览" aria-pressed="false">☾</button>
+    <button class="tb-btn pwa-entry" id="pwaBtn" type="button" data-pwa="open" title="装到手机 / 电脑，像 App 一样用">⬇ App</button>
 
     <div class="tb-spacer"></div>
 
@@ -768,7 +780,8 @@
 
 <script src="media.js"></script>
 <script src="templates.js"></script>
-<script src="app.js?v=20261211c"></script>
+<script src="pwa.js?v=20261211d" defer></script>
+<script src="app.js?v=20261211d"></script>
 <script src="portal.js?v=20261123"></script>
 <script src="dbstudio.js?v=20261203a"></script>
 <script>

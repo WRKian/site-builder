@@ -72,6 +72,15 @@
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=20261125g">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261125g">
   <link rel="stylesheet" href="portal.css?v=20261202g">
+  <!-- ============ 可安装 App（PWA） ============ -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="application-name" content="建站工坊">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="建站工坊">
+  <meta name="format-detection" content="telephone=no">
 </head>
 <body class="pt-body" data-pt-page="home">
 
@@ -91,6 +100,9 @@
         <a href="editor.html">编辑器</a>
       </nav>
       <div class="pt-nav-spacer"></div>
+      <button class="pt-btn pt-btn-ghost pt-btn-sm pt-pwa-btn" type="button" data-pwa="open" title="装到手机或电脑上，像 App 一样用">
+        <span class="pt-pwa-ico">⬇</span> 装成 App
+      </button>
       <div class="pt-user-guest" id="ptGuest">
         <button class="pt-btn pt-btn-ghost pt-btn-sm" data-openauth="login">登录</button>
         <button class="pt-btn pt-btn-primary pt-btn-sm" data-openauth="register">免费注册</button>
@@ -124,10 +136,11 @@
         <div class="pt-hero-actions">
           <a class="pt-btn pt-btn-primary pt-btn-lg" href="editor.html">✦ 开始免费创作</a>
           <a class="pt-btn pt-btn-ghost pt-btn-lg" href="#templates">浏览模板库</a>
+          <button class="pt-btn pt-btn-ghost pt-btn-lg" type="button" data-pwa="open">⬇ 下载 / 安装 App</button>
         </div>
         <div class="pt-hero-note">
           <span><b>✓</b> 无需安装软件</span>
-          <span><b>✓</b> 86 个组件</span>
+          <span><b>✓</b> 168 个组件</span>
           <span><b>✓</b> 一键导出 HTML</span>
           <span><b>✓</b> 注册即可保存</span>
         </div>
@@ -253,6 +266,7 @@
     <div class="pt-modal" id="ptAuthModal" role="dialog" aria-modal="true"></div>
   </div>
 
+  <script src="pwa.js?v=20261211d" defer></script>
   <script src="templates.js"></script>
   <script src="portal.js?v=20261202g"></script>
 </body>
